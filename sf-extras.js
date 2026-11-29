@@ -41,8 +41,10 @@
     '.driver-popover{direction:rtl;font-family:Cairo,sans-serif;text-align:right}' +
     '.driver-popover-title{font-family:Cairo,sans-serif;font-size:17px}' +
     '.driver-popover-description{font-family:Cairo,sans-serif;font-size:14px;line-height:1.8}' +
-    '.driver-popover-footer button{font-family:Cairo,sans-serif}' +
-    '#sf-tour-btn{position:fixed;left:18px;bottom:150px;z-index:99990;width:42px;height:42px;border-radius:50%;border:0;background:#6485f4;color:#fff;font:700 19px Cairo,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.25);cursor:pointer}' +
+    '.driver-popover-footer button{font-family:Cairo,sans-serif;min-height:44px;min-width:76px;font-size:15px;padding:8px 14px;border-radius:10px}' +
+    '.driver-popover{max-width:min(340px,92vw)!important}' +
+    '.driver-popover-close-btn{width:44px;height:44px;font-size:24px}' +
+    '#sf-tour-btn{position:fixed;left:18px;bottom:150px;z-index:99990;min-width:48px;height:48px;padding:0 14px;border-radius:24px;border:0;background:#6485f4;color:#fff;font:700 15px Cairo,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.25);cursor:pointer}' +
     '.sf-modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:100000;display:flex;align-items:center;justify-content:center;padding:14px;direction:rtl;font-family:Cairo,sans-serif}' +
     '.sf-modal{background:#fff;color:#111827;border-radius:18px;max-width:520px;width:100%;max-height:88vh;overflow:auto;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,.3)}' +
     '.sf-modal h3{margin:0 0 12px;font-size:18px}' +
@@ -127,8 +129,9 @@
     return steps;
   }
   function startTour() {
-    loadCss(V.driverCss);
-    loadScript(V.driverJs).then(function () {
+    var have = window.driver && window.driver.js && window.driver.js.driver;
+    if (!have) loadCss(V.driverCss);
+    (have ? Promise.resolve() : loadScript(V.driverJs)).then(function () {
       var ns = window.driver && window.driver.js;
       if (!ns || !ns.driver) return;
       var d = ns.driver({
@@ -138,7 +141,7 @@
         onDestroyed: function () { try { localStorage.setItem('sf_tour_done', '1'); } catch (e) {} }
       });
       d.drive();
-    }).catch(function () {});
+    }).catch(function () { try { alert('تعذر تحميل الجولة. تأكد من الاتصال وجرّب تاني.'); } catch (x) {} });
   }
   window.sfStartTour = startTour;
   function isNewUser() {
@@ -148,7 +151,7 @@
   }
   function addTourBtn() {
     if (document.getElementById('sf-tour-btn')) return;
-    var b = el('button', { id: 'sf-tour-btn', type: 'button', 'aria-label': 'جولة تعريفية', title: 'جولة تعريفية' }, '؟');
+    var b = el('button', { id: 'sf-tour-btn', type: 'button', 'aria-label': 'جولة تعريفية', title: 'جولة تعريفية' }, '؟ جولة');
     b.onclick = startTour;
     document.body.appendChild(b);
   }
@@ -268,6 +271,7 @@
   /* ---------- 4. Credits ---------- */
   var CREDITS = [
     ['pdf-lib 1.17.1', 'MIT', 'https://github.com/Hopding/pdf-lib', 'دمج واقتطاع وحذف صفحات PDF'],
+    ['Mind Elixir 6.0.3', 'MIT', 'https://github.com/SSShooter/mind-elixir-core', 'الخرائط الذهنية (العرض الأفقي والتعديل)'],
     ['driver.js 1.14.0', 'MIT', 'https://github.com/kamranahmedse/driver.js', 'الجولة التعريفية'],
     ['canvas-confetti 1.9.4', 'ISC', 'https://github.com/catdad/canvas-confetti', 'احتفال إنجاز المهام'],
     ['Comlink 4.4.2', 'Apache-2.0', 'https://github.com/GoogleChromeLabs/comlink', 'تشغيل أدوات PDF في الخلفية'],
