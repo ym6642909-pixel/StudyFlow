@@ -1,7 +1,7 @@
-/* StudyFlow service worker — studyflow-v6
+/* StudyFlow service worker — studyflow-v23
    Network-first for pages, cache-first for hashed build assets.
    Clears every older studyflow cache so returning visitors get the new app. */
-const CACHE = 'studyflow-v22'
+const CACHE = 'studyflow-v23'
 
 self.addEventListener('install', () => {
   self.skipWaiting()
