@@ -5,7 +5,8 @@ StudyFlow uses these open-source libraries. Thank you to their authors. They are
 | Library | Version | License | Used for | Source |
 |---|---|---|---|---|
 | pdf-lib | 1.17.1 | MIT | Merge, extract and delete PDF pages ("PDF tools" in the Files library) | https://github.com/Hopding/pdf-lib |
-| driver.js | 1.14.0 | MIT | The guided tour for new users | https://github.com/kamranahmedse/driver.js |
+| Mind Elixir | 6.0.3 | MIT | Mind maps (horizontal left/right layout and editing). Bundled in the repo as sf-me.js. The radial layout is StudyFlow's own code | https://github.com/SSShooter/mind-elixir-core |
+| driver.js | 1.14.0 | MIT | The guided tour for new users (bundled in the repo as sf-driver.js) | https://github.com/kamranahmedse/driver.js |
 | canvas-confetti | 1.9.4 | ISC | Confetti when a task is completed | https://github.com/catdad/canvas-confetti |
 | Comlink | 4.4.2 | Apache-2.0 | Runs the PDF tools in a background Web Worker so the page stays responsive | https://github.com/GoogleChromeLabs/comlink |
 | @supabase/supabase-js | 2.119.2 | MIT | Optional sign-in (email/password, Google) and cloud backup | https://github.com/supabase/supabase-js |
