@@ -98,15 +98,30 @@
   } catch (e) {}
 
   /* ---------- 2. Guided tour (driver.js, MIT) ---------- */
+  function onScreen(x) {
+    if (!x) return false;
+    var r = x.getBoundingClientRect();
+    return r.width > 0 && r.right > 4 && r.left < window.innerWidth - 4;
+  }
   function navItem(text) {
     var items = document.querySelectorAll('.nav-item');
-    for (var i = 0; i < items.length; i++) if (items[i].textContent.trim().indexOf(text) === 0 && items[i].offsetParent) return items[i];
+    for (var i = 0; i < items.length; i++) if (items[i].textContent.trim().indexOf(text) === 0 && onScreen(items[i])) return items[i];
     return null;
+  }
+  function sidebarOffscreen() {
+    var sb = document.querySelector('aside.sidebar');
+    return !!sb && !onScreen(sb);
+  }
+  function closeSidebar() {
+    var sb = document.querySelector('aside.sidebar');
+    if (!sb || !/sidebar-open/.test(sb.className)) return;
+    var c = document.querySelector('.close-sidebar') || document.querySelector('.scrim');
+    if (c) c.click();
   }
   function buildSteps() {
     var steps = [{ popover: { title: 'أهلًا بيك في StudyFlow 👋', description: 'جولة سريعة (أقل من دقيقة) تعرّفك على أهم الأدوات. تقدر تقفلها في أي وقت.' } }];
     var menu = document.querySelector('.mobile-menu');
-    var sideVisible = !!navItem('لوحة التحكم');
+    var sideVisible = !!navItem('لوحة التحكم'), pside = window.innerWidth < 700 ? 'bottom' : 'left';
     if (!sideVisible && menu && menu.offsetParent) {
       steps.push({ element: menu, popover: { title: 'القائمة', description: 'من هنا تفتح كل الأقسام: المهام، المساعد الذكي، مكتبة الملفات، البطاقات، الخرائط الذهنية، الاختبارات ومؤقت التركيز.', side: 'bottom' } });
     } else {
@@ -120,7 +135,7 @@
         ['مؤقت التركيز', 'مؤقت التركيز', 'جلسات تركيز بنظام بومودورو.']
       ].forEach(function (s) {
         var e = navItem(s[0]);
-        if (e) steps.push({ element: e, popover: { title: s[1], description: s[2], side: 'left' } });
+        if (e) steps.push({ element: e, popover: { title: s[1], description: s[2], side: pside } });
       });
     }
     var search = document.querySelector('.sf-open-search');
@@ -129,19 +144,27 @@
     return steps;
   }
   function startTour() {
+    var opened = false;
+    var menuBtn = document.querySelector('.mobile-menu');
+    if (sidebarOffscreen() && menuBtn) { menuBtn.click(); opened = true; }
     var have = window.driver && window.driver.js && window.driver.js.driver;
     if (!have) loadCss(V.driverCss);
     (have ? Promise.resolve() : loadScript(V.driverJs)).then(function () {
+      return new Promise(function (r) { setTimeout(r, opened ? 450 : 0); });
+    }).then(function () {
       var ns = window.driver && window.driver.js;
       if (!ns || !ns.driver) return;
       var d = ns.driver({
         showProgress: true, allowClose: true, steps: buildSteps(),
         nextBtnText: 'التالي', prevBtnText: 'السابق', doneBtnText: 'تمام',
         progressText: '{{current}} من {{total}}',
-        onDestroyed: function () { try { localStorage.setItem('sf_tour_done', '1'); } catch (e) {} }
+        onDestroyed: function () {
+          try { localStorage.setItem('sf_tour_done', '1'); } catch (e) {}
+          if (opened) closeSidebar();
+        }
       });
       d.drive();
-    }).catch(function () { try { alert('تعذر تحميل الجولة. تأكد من الاتصال وجرّب تاني.'); } catch (x) {} });
+    }).catch(function () { if (opened) closeSidebar(); try { alert('تعذر تحميل الجولة. تأكد من الاتصال وجرّب تاني.'); } catch (x) {} });
   }
   window.sfStartTour = startTour;
   function isNewUser() {
