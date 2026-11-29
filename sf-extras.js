@@ -298,7 +298,9 @@
     ['driver.js 1.14.0', 'MIT', 'https://github.com/kamranahmedse/driver.js', 'الجولة التعريفية'],
     ['canvas-confetti 1.9.4', 'ISC', 'https://github.com/catdad/canvas-confetti', 'احتفال إنجاز المهام'],
     ['Comlink 4.4.2', 'Apache-2.0', 'https://github.com/GoogleChromeLabs/comlink', 'تشغيل أدوات PDF في الخلفية'],
-    ['Supabase JS 2.119.2', 'MIT', 'https://github.com/supabase/supabase-js', 'تسجيل الدخول والنسخ الاحتياطي (اختياري)']
+    ['Supabase JS 2.119.2', 'MIT', 'https://github.com/supabase/supabase-js', 'تسجيل الدخول والنسخ الاحتياطي (اختياري)'],
+    ['Transformers.js 4.3.2', 'Apache-2.0', 'https://github.com/huggingface/transformers.js', 'تشغيل موديلات الذكاء الاصطناعي جوه المتصفح (التفريغ الصوتي)'],
+    ['Whisper (OpenAI)', 'MIT / Apache-2.0', 'https://github.com/openai/whisper', 'موديل التفريغ الصوتي لنص، عربي وإنجليزي وصيني']
   ];
 
   /* ---------- page injection (library + settings) ---------- */
