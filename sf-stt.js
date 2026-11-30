@@ -125,10 +125,12 @@
   }
   // Records a MediaStream to 16 kHz mono Float32. Returns { stop(), promise }
   // where promise resolves { audio, seconds, rate, capped }.
-  function startRecording(stream, onTick, maxMs) {
+  function startRecording(stream, onTick, maxMs, ctxIn) {
     var AC = window.AudioContext || window.webkitAudioContext;
-    var ctx, rate = 16000, resampled = false;
-    try { ctx = new AC({ sampleRate: 16000 }); rate = ctx.sampleRate || 16000; } catch (e) { ctx = new AC(); rate = ctx.sampleRate || 48000; }
+    var ctx = ctxIn, rate = 16000, resampled = false;
+    if (!ctx) {
+      try { ctx = new AC({ sampleRate: 16000 }); rate = ctx.sampleRate || 16000; } catch (e) { ctx = new AC(); rate = ctx.sampleRate || 48000; }
+    } else { rate = ctx.sampleRate || 16000; }
     var src = ctx.createMediaStreamSource(stream);
     var node = ctx.createScriptProcessor(4096, 1, 1);
     var sink = ctx.createGain(); sink.gain.value = 0;
@@ -232,13 +234,16 @@
       if (busy) { say('استنى التفريغ اللي شغال يخلص الأول.', true); return; }
       if (!micSupported()) { say('المتصفح ده مش بيدعم التسجيل من المايك. سجّل بصوت الموبايل وارفع الملف من تاب «ملف».', true); return; }
       say('بستأذن على المايك...');
+      var ACx = window.AudioContext || window.webkitAudioContext, tapCtx = null;
+      try { tapCtx = new ACx({ sampleRate: 16000 }); } catch (e) { try { tapCtx = new ACx(); } catch (e2) { tapCtx = null; } }
+      if (tapCtx) { try { tapCtx.resume(); } catch (e) {} }
       navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } })
         .then(function (stream) {
           micStream = stream;
           recorder = startRecording(stream, function (sec, bytes) {
             $('sfstt-mictime').textContent = fmtT(sec);
             $('sfstt-micst').innerHTML = '<span class="micdot"></span>بيسجل… ' + fmtBytes(bytes || 0);
-          }, MIC_MAX_MIN * 60000);
+          }, MIC_MAX_MIN * 60000, tapCtx);
           b.textContent = '⏹ إيقاف'; b.className = 'b sec'; b.disabled = false;
           $('sfstt-res').style.display = 'none';
           $('sfstt-mictime').textContent = '00:00';
