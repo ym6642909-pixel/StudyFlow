@@ -50,6 +50,7 @@
     '.sf-modal h3{margin:0 0 12px;font-size:18px}' +
     '.sf-modal label{display:block;margin:10px 0 4px;font-size:13.5px;font-weight:600}' +
     '.sf-modal input[type=text],.sf-modal select{width:100%;padding:10px;border:1px solid #d1d5db;border-radius:10px;font:inherit;box-sizing:border-box}' +
+    '.sf-modal #sf-pdf-list{max-height:34vh;overflow-y:auto;border:1px solid #eef0f4;border-radius:10px;padding:0 8px;background:#fcfcfd}' +
     '.sf-pdfrow{display:flex;gap:8px;align-items:center;padding:8px 6px;border-bottom:1px solid #eef0f4;font-size:14px}' +
     '.sf-pdfrow small{color:#6b7280;margin-inline-start:auto}' +
     '.sf-btn{border:0;border-radius:10px;padding:10px 16px;font:600 14px Cairo,sans-serif;cursor:pointer;background:#6485f4;color:#fff}' +
