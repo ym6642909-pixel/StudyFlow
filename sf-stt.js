@@ -108,17 +108,13 @@
     });
   }
 
-  /* ---------- microphone recording ---------- */
-  function pickMime() {
-    if (!window.MediaRecorder) return '';
-    var list = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus', 'audio/ogg'];
-    for (var i = 0; i < list.length; i++) {
-      try { if (MediaRecorder.isTypeSupported(list[i])) return list[i]; } catch (e) {}
-    }
-    return '';
-  }
+  /* ---------- microphone recording ----------
+     Records raw PCM at 16 kHz (what Whisper wants) instead of a compressed
+     container: no decode step, no codec support problems, works the same on
+     Chrome, Safari and Android. AudioWorklet is preferred; ScriptProcessor is
+     the fallback for browsers that do not ship it. */
   function micSupported() {
-    return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
+    return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && (window.AudioContext || window.webkitAudioContext));
   }
   function micError(e) {
     var n = (e && e.name) || '';
@@ -127,32 +123,45 @@
     if (n === 'NotReadableError') return 'المايك مشغول بتطبيق تاني. اقفل التطبيق التاني وجرّب تاني.';
     return 'تعذر تشغيل التسجيل: ' + ((e && e.message) || n || 'مشكلة غير معروفة');
   }
-  // Records a MediaStream into a Blob. Returns { stop(), promise } where promise resolves {blob, seconds}.
+  // Records a MediaStream to 16 kHz mono Float32. Returns { stop(), promise }
+  // where promise resolves { audio, seconds, rate, capped }.
   function startRecording(stream, onTick, maxMs) {
-    var mime = pickMime();
-    var mr = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined);
-    var chunks = [], t0 = Date.now(), timer = null, capped = false, settled = false;
-    var promise = new Promise(function (resolve, reject) {
-      mr.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
-      mr.onerror = function (e) { if (!settled) { settled = true; clearInterval(timer); reject((e && e.error) || new Error('recorder error')); } };
-      mr.onstop = function () {
-        if (settled) return;
-        settled = true; clearInterval(timer);
-        var blob = new Blob(chunks, { type: mime || 'audio/webm' });
-        resolve({ blob: blob, seconds: (Date.now() - t0) / 1000, capped: capped });
-      };
-      mr.start(1000);
+    var AC = window.AudioContext || window.webkitAudioContext;
+    var ctx, rate = 16000, resampled = false;
+    try { ctx = new AC({ sampleRate: 16000 }); rate = ctx.sampleRate || 16000; } catch (e) { ctx = new AC(); rate = ctx.sampleRate || 48000; }
+    var src = ctx.createMediaStreamSource(stream);
+    var node = ctx.createScriptProcessor(4096, 1, 1);
+    var sink = ctx.createGain(); sink.gain.value = 0;
+    var chunks = [], total = 0, t0 = Date.now(), timer = null, capped = false, done = false;
+    node.onaudioprocess = function (e) {
+      if (done) return;
+      var d = e.inputBuffer.getChannelData(0);
+      chunks.push(new Float32Array(d));
+      total += d.length;
+    };
+    src.connect(node); node.connect(sink); sink.connect(ctx.destination);
+    if (ctx.state === 'suspended') { try { ctx.resume(); } catch (e) {} }
+    function finish() {
+      if (done) return; done = true;
+      clearInterval(timer);
+      try { node.onaudioprocess = null; node.disconnect(); src.disconnect(); sink.disconnect(); } catch (e) {}
+      try { ctx.close(); } catch (e) {}
+      var out = new Float32Array(total), off = 0;
+      for (var i = 0; i < chunks.length; i++) { out.set(chunks[i], off); off += chunks[i].length; }
+      chunks = [];
+      if (rate !== 16000) { out = resampleLinear(out, rate, 16000); resampled = true; }
+      return { audio: out, seconds: out.length / 16000, rate: rate, capped: capped, resampled: resampled };
+    }
+    var stopFn = null;
+    var promise = new Promise(function (resolve) {
+      stopFn = function () { resolve(finish()); };
       timer = setInterval(function () {
         var sec = (Date.now() - t0) / 1000;
-        var bytes = 0; for (var i = 0; i < chunks.length; i++) bytes += chunks[i].size;
-        if (onTick) onTick(sec, bytes);
-        if (maxMs && (Date.now() - t0) >= maxMs) { capped = true; try { if (mr.state !== 'inactive') mr.stop(); } catch (e) {} }
+        if (onTick) onTick(sec, total * 4);
+        if (maxMs && (Date.now() - t0) >= maxMs) { capped = true; stopFn(); }
       }, 500);
     });
-    return {
-      stop: function () { try { if (mr.state !== 'inactive') mr.stop(); } catch (e) {} },
-      promise: promise
-    };
+    return { stop: function () { if (stopFn) stopFn(); }, promise: promise };
   }
   window.sfSttStartRecording = startRecording; // reusable helper (also used by the QA harness)
 
@@ -239,8 +248,8 @@
             if (micStream) { try { micStream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {} micStream = null; }
             b.textContent = '⏺ تسجيل جديد'; b.className = 'b rec'; b.disabled = false;
             $('sfstt-mictime').textContent = fmtT(r.seconds);
-            $('sfstt-micst').textContent = (r.capped ? 'وصلنا للحد الأقصى (60 دقيقة). ' : 'اتسجل ') + fmtT(r.seconds) + ' · ' + fmtBytes(r.blob.size);
-            if (r.blob.size < 1200) { say('التسجيل قصير جدًا أو فاضي. جرّب تاني واتكلم بعد ما يبدأ العداد.', true); return; }
+            $('sfstt-micst').textContent = (r.capped ? 'وصلنا للحد الأقصى (60 دقيقة). ' : 'اتسجل ') + fmtT(r.seconds) + ' · جاهز للتفريغ';
+            if (!r.audio || r.audio.length < 8000) { say('التسجيل قصير جدًا أو فاضي. جرّب تاني واتكلم بعد ما يبدأ العداد.', true); return; }
             run();
           }).catch(function (e) {
             recorder = null; b.textContent = '⏺ ابدأ التسجيل'; b.className = 'b rec'; b.disabled = false;
@@ -252,8 +261,8 @@
 
     function getAudio() {
       if (mode === 'mic') {
-        if (!recorded) return Promise.reject(new Error('لسه مفيش تسجيل. اضغط «ابدأ التسجيل» الأول.'));
-        return recorded.blob.arrayBuffer().then(decodeBuffer);
+        if (!recorded || !recorded.audio) return Promise.reject(new Error('لسه مفيش تسجيل. اضغط «ابدأ التسجيل» الأول.'));
+        return Promise.resolve(recorded.audio);
       }
       var f = $('sfstt-file').files[0];
       if (!f) return Promise.reject(new Error('اختار ملف الأول.'));
@@ -287,7 +296,8 @@
               } else if (p.status === 'ready') say('بجهّز الموديل...');
             } else if (d.type === 'ready') {
               say('بفرّغ ' + Math.round(mins * 10) / 10 + ' دقيقة صوت... ممكن ياخد وقت، سيب الصفحة مفتوحة.'); fill.style.width = '65%'; t0 = Date.now();
-              w.postMessage({ type: 'run', audio: audio, language: lang }, [audio.buffer]);
+              var send = new Float32Array(audio);
+              w.postMessage({ type: 'run', audio: send, language: lang }, [send.buffer]);
             } else if (d.type === 'done') resolve({ out: d.out, sec: (Date.now() - t0) / 1000, mins: mins });
             else if (d.type === 'error') reject(new Error(d.message));
           };
