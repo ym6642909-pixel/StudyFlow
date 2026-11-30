@@ -9,18 +9,67 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="StudyFlow" />
     <link rel="apple-touch-icon" href="/StudyFlow/assets/icon-180.png" />
-    <meta name="description" content="StudyFlow - منصتك الذكية للدراسة وتنظيم الوقت" />
+    <meta name="description" content="StudyFlow - منصتك الذكية للدراسة وتنظيم الوقت: ملخصات PDF، تفريغ صوتي للمحاضرات، بطاقات مراجعة، وجدول مذاكرة، وكل حاجة بتشتغل على جهازك." />
     <title>StudyFlow | منصتك الذكية للدراسة</title>
+
+    <!-- SEO: كان ناقص — كنسخة مشاركة الروابط (واتساب/تيليجرام) وفهرسة جوجل -->
+    <link rel="canonical" href="https://ym6642909-pixel.github.io/StudyFlow/" />
+    <meta name="robots" content="index, follow" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="StudyFlow" />
+    <meta property="og:locale" content="ar_EG" />
+    <meta property="og:title" content="StudyFlow | منصتك الذكية للدراسة" />
+    <meta property="og:description" content="ملخصات PDF، تفريغ صوتي للمحاضرات، بطاقات مراجعة، وجدول مذاكرة — في تطبيق واحد بيشتغل على جهازك بدون حساب." />
+    <meta property="og:url" content="https://ym6642909-pixel.github.io/StudyFlow/" />
+    <meta property="og:image" content="https://ym6642909-pixel.github.io/StudyFlow/assets/icon-512.png" />
+    <meta property="og:image:alt" content="شعار StudyFlow" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="StudyFlow | منصتك الذكية للدراسة" />
+    <meta name="twitter:description" content="ملخصات PDF، تفريغ صوتي، بطاقات مراجعة، وجدول مذاكرة — تطبيق دراسة عربي بيشتغل على جهازك." />
+    <meta name="twitter:image" content="https://ym6642909-pixel.github.io/StudyFlow/assets/icon-512.png" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "StudyFlow",
+        "applicationCategory": "EducationalApplication",
+        "operatingSystem": "Web",
+        "inLanguage": "ar",
+        "url": "https://ym6642909-pixel.github.io/StudyFlow/",
+        "description": "منصة دراسة عربية: تلخيص PDF بالذكاء الاصطناعي، تفريغ صوتي للمحاضرات، بطاقات مراجعة، جدول مذاكرة، ومؤقت تركيز.",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EGP" }
+      }
+    </script>
+
     <link rel="manifest" href="/StudyFlow/manifest.webmanifest" />
     <link rel="icon" type="image/svg+xml" href="/StudyFlow/assets/icon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- أداء: تحميل مسبق للـ CSS الرئيسي بدل ما المتصفح يكتشفه متأخر -->
+    <link rel="preload" as="style" href="/StudyFlow/index-B7ciIj_4.css" />
     <script type="module" crossorigin src="/StudyFlow/1-index-libs7.js?v=3"></script>
     <link rel="stylesheet" crossorigin href="/StudyFlow/index-B7ciIj_4.css">
+    <style>
+      /* سهولة الوصول: لينك تخطي للمحتوى بيظهر بس لما تتنقل بالكيبورد */
+      .sf-skip{position:absolute;inset-inline-start:8px;top:-48px;z-index:100002;background:#111827;color:#fff;padding:10px 16px;border-radius:0 0 12px 12px;font-family:Cairo,sans-serif;font-size:14px;transition:top .15s}
+      .sf-skip:focus{top:0}
+      /* سهولة الوصول: إطار واضح لأي عنصر عليه تركيز كيبورد */
+      :focus-visible{outline:3px solid #6e62d5;outline-offset:2px}
+    </style>
   </head>
   <body>
+    <a class="sf-skip" href="#sf-main">تخطَّ إلى المحتوى</a>
     <div id="root"></div>
+    <!-- لو الجافاسكريبت متعطل: صفحة مفهومة بدل شاشة فاضية (مهم للفهرسة وللمستخدم) -->
+    <noscript>
+      <div style="max-width:640px;margin:60px auto;padding:24px;font-family:Cairo,system-ui,sans-serif;line-height:2;color:#111827">
+        <h1 style="font-size:22px;margin:0 0 10px">StudyFlow | منصتك الذكية للدراسة</h1>
+        <p style="margin:0 0 10px">تطبيق دراسة عربي بيلخّص ملفات PDF، بيفرّغ المحاضرات الصوتية لنص، وبينظّم مذاكرتك ببطاقات مراجعة وجدول ومؤقت تركيز.</p>
+        <p style="margin:0 0 10px">كل الملفات بتتحفظ على جهازك، ومحتاج تسجيل دخول؟ لأ — التطبيق بيشتغل من غير حساب.</p>
+        <p style="margin:0">التطبيق محتاج جافاسكريبت عشان يشتغل. فعّل الجافاسكريبت في المتصفح وأعد تحميل الصفحة، أو افتحها من متصفح تاني (Chrome أو Safari).</p>
+      </div>
+    </noscript>
     <script>
       (function () {
         var deferredPrompt = null;
@@ -31,6 +80,7 @@
           var b = document.createElement("button");
           b.id = "sfInstallBtn";
           b.textContent = "⬇ ثبّت التطبيق";
+          b.setAttribute("aria-label", "تثبيت تطبيق StudyFlow على الجهاز");
           b.style.cssText = "position:fixed;bottom:18px;left:18px;z-index:99999;background:#6485f4;color:#fff;border:0;border-radius:14px;padding:11px 18px;font-family:Cairo,sans-serif;font-size:15px;font-weight:700;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.35);direction:rtl";
           b.onclick = function () {
             b.remove();
@@ -49,12 +99,14 @@
       <script defer src="/StudyFlow/sf-update.js?v=2"></script>
       <script defer src="/StudyFlow/sf-search2.js?v=3"></script>
       <script defer src="/StudyFlow/sf-feedback.js?v=1"></script>
-      <script defer src="/StudyFlow/4-sf-driver.js?v=1"></script>
-      <script defer src="/StudyFlow/3-sf-me.js?v=1"></script>
-      <script defer src="/StudyFlow/2-sf-mindmap.js?v=1"></script>
+      <script defer src="/StudyFlow/sf-review.js?v=1"></script>
+      <!-- أداء: الأدوات الاختيارية (الخرائط/الجولة/الحساب/التفريغ) بأولوية تحميل أقل -->
+      <script defer fetchpriority="low" src="/StudyFlow/4-sf-driver.js?v=1"></script>
+      <script defer fetchpriority="low" src="/StudyFlow/3-sf-me.js?v=1"></script>
+      <script defer fetchpriority="low" src="/StudyFlow/2-sf-mindmap.js?v=1"></script>
       <script defer src="/StudyFlow/sf-extras.js?v=6"></script>
-      <script defer src="/StudyFlow/sf-stt.js?v=4"></script>
-      <script defer src="/StudyFlow/sf-supabase-config.js?v=1"></script>
-      <script defer src="/StudyFlow/sf-supabase.js?v=1"></script>
+      <script defer fetchpriority="low" src="/StudyFlow/sf-stt.js?v=4"></script>
+      <script defer fetchpriority="low" src="/StudyFlow/sf-supabase-config.js?v=1"></script>
+      <script defer fetchpriority="low" src="/StudyFlow/sf-supabase.js?v=1"></script>
   </body>
 </html>
