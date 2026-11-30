@@ -1,10 +1,45 @@
-/* StudyFlow service worker — studyflow-v31
-   Network-first for pages, cache-first for hashed build assets.
-   Clears every older studyflow cache so returning visitors get the new app. */
-const CACHE = 'studyflow-v31'
+/* StudyFlow service worker — studyflow-v32
+   v32: pre-caches the app shell on install so the app really opens offline,
+   keeps network-first for pages/scripts (fresh deploys win), and caches the
+   CDN libraries (jsDelivr) and web fonts after first use so PDF tools, the
+   tour and the STT engine keep working without a connection once downloaded. */
+const CACHE = 'studyflow-v32'
+const CDN_CACHE = 'studyflow-cdn-v32'
 
-self.addEventListener('install', () => {
-  self.skipWaiting()
+/* Everything the app needs to open and work offline. Bump the list when a file is renamed. */
+const SHELL = [
+  '/StudyFlow/',
+  '/StudyFlow/index.html',
+  '/StudyFlow/manifest.webmanifest',
+  '/StudyFlow/index-B7ciIj_4.css',
+  '/StudyFlow/1-index-libs7.js?v=2',
+  '/StudyFlow/2-sf-mindmap.js?v=1',
+  '/StudyFlow/3-sf-me.js?v=1',
+  '/StudyFlow/4-sf-driver.js?v=1',
+  '/StudyFlow/sf-extras.js?v=4',
+  '/StudyFlow/sf-stt.js?v=2',
+  '/StudyFlow/sf-feedback.js?v=1',
+  '/StudyFlow/sf-libs2.js?v=1',
+  '/StudyFlow/sf-search2.js?v=3',
+  '/StudyFlow/sf-update.js?v=2',
+  '/StudyFlow/sf-supabase-config.js?v=1',
+  '/StudyFlow/sf-supabase.js?v=1',
+  '/StudyFlow/pdf.worker.min-yatZIOMy.mjs',
+  '/StudyFlow/assets/icon-180.png',
+  '/StudyFlow/assets/icon-192.png',
+  '/StudyFlow/assets/icon-512.png',
+  '/StudyFlow/assets/icon.svg'
+]
+
+const CDN_HOSTS = ['cdn.jsdelivr.net', 'fonts.googleapis.com', 'fonts.gstatic.com']
+
+self.addEventListener('install', (event) => {
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE)
+    // One by one: a single missing file must not stop the whole install.
+    await Promise.all(SHELL.map((url) => cache.add(new Request(url, { cache: 'reload' })).catch(() => {})))
+    self.skipWaiting()
+  })())
 })
 
 // The page asks the waiting worker to take over when the user taps
@@ -16,7 +51,7 @@ self.addEventListener('message', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE && k !== CDN_CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   )
 })
@@ -25,6 +60,24 @@ self.addEventListener('fetch', (event) => {
   const req = event.request
   if (req.method !== 'GET') return
   const url = new URL(req.url)
+
+  // Libraries and fonts from the CDNs: cache-first, so they survive offline
+  // after the first successful load. Version-pinned URLs never go stale.
+  if (CDN_HOSTS.indexOf(url.hostname) >= 0) {
+    event.respondWith(
+      caches.open(CDN_CACHE).then((cache) =>
+        cache.match(req).then((hit) =>
+          hit ||
+          fetch(req).then((res) => {
+            if (res && (res.ok || res.type === 'opaque')) cache.put(req, res.clone())
+            return res
+          }).catch(() => hit)
+        )
+      )
+    )
+    return
+  }
+
   if (url.origin !== self.location.origin) return
 
   // Hashed build assets are immutable: serve from cache, fall back to network.
@@ -37,21 +90,32 @@ self.addEventListener('fetch', (event) => {
             const copy = res.clone()
             caches.open(CACHE).then((c) => c.put(req, copy))
             return res
-          })
+          }).catch(() => hit)
       )
     )
     return
   }
 
-  // Everything else (navigations, manifest, sw.js): network first, cache as fallback.
+  // Everything else (navigations, scripts, manifest, sw.js): network first, cache as fallback.
   event.respondWith(
     fetch(req)
       .then((res) => {
-        const copy = res.clone()
-        caches.open(CACHE).then((c) => c.put(req, copy))
+        if (res && res.ok) {
+          const copy = res.clone()
+          caches.open(CACHE).then((c) => c.put(req, copy))
+        }
         return res
       })
-      .catch(() => caches.match(req))
+      .catch(() =>
+        caches.match(req, { ignoreSearch: true }).then((hit) => {
+          if (hit) return hit
+          // A navigation to any in-app URL while offline: hand back the app shell.
+          if (req.mode === 'navigate') {
+            return caches.match('/StudyFlow/index.html').then((shell) => shell || caches.match('/StudyFlow/'))
+          }
+          return undefined
+        })
+      )
   )
 })
 
