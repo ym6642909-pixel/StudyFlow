@@ -207,8 +207,17 @@
   function idbGet(id) { return idb().then(function (db) { return new Promise(function (res, rej) { var r = db.transaction('pdfs', 'readonly').objectStore('pdfs').get(id); r.onsuccess = function () { res(r.result == null ? null : r.result); }; r.onerror = function () { rej(r.error); }; }); }); }
   function idbPut(id, buf) { return idb().then(function (db) { return new Promise(function (res, rej) { var t = db.transaction('pdfs', 'readwrite'); t.objectStore('pdfs').put(buf, id); t.oncomplete = function () { res(); }; t.onerror = function () { rej(t.error); }; }); }); }
   function copyBuf(v) { var u = new Uint8Array(v); var c = new Uint8Array(u.length); c.set(u); return c.buffer; }
+  // Normalise what an Arabic keyboard actually produces: Arabic-Indic and
+  // Persian digits, Arabic comma/semicolon, and the dash variants.
+  function sfNormDigits(t) {
+    return String(t == null ? '' : t)
+      .replace(/[\u0660-\u0669]/g, function (d) { return String(d.charCodeAt(0) - 1632); })
+      .replace(/[\u06F0-\u06F9]/g, function (d) { return String(d.charCodeAt(0) - 1776); })
+      .replace(/[\u2010-\u2015\u2212]/g, '-')
+      .replace(/\u0640/g, '');
+  }
   function parseRanges(txt, n) {
-    var set = {}, parts = String(txt || '').replace(/[\u060c،;]/g, ',').split(',');
+    var set = {}, parts = sfNormDigits(txt).replace(/[\u060c\u061b;]/g, ',').split(',');
     for (var i = 0; i < parts.length; i++) {
       var p = parts[i].trim(); if (!p) continue;
       var m = p.match(/^(\d+)?\s*-\s*(\d+)?$/);
