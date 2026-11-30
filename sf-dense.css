@@ -1,0 +1,73 @@
+/* sf-dense.css - "dense" layout (30 Nov 2026).
+   He asked for a rebuild in a different style, so this changes geometry only:
+   navigation arrangement (a 78px icon rail that opens on hover), spacing,
+   type scale and card density. No colors, no content and no feature is touched.
+   Desktop only (>=801px); phones keep the app's existing drawer layout. */
+
+@media (min-width: 801px) {
+
+  /* ---------- navigation: 258px sidebar -> 78px icon rail ---------- */
+  .sidebar { width: 78px; padding: 16px 9px 14px; transition: width .18s ease; overflow-x: hidden; }
+  .sidebar:hover, .sidebar:focus-within { width: 244px; }
+
+  .sidebar .brand { padding: 0 0 16px; justify-content: center; gap: 0; }
+  .sidebar:hover .brand { justify-content: flex-start; gap: 11px; }
+  .sidebar .brand > div:nth-of-type(2) { display: none; }
+  .sidebar:hover .brand > div:nth-of-type(2) { display: block; }
+
+  .sidebar .workspace { justify-content: center; padding: 7px; margin-bottom: 16px; gap: 0; }
+  .sidebar:hover .workspace { justify-content: flex-start; padding: 10px; gap: 10px; }
+  .sidebar .workspace > div:nth-of-type(2) { display: none; }
+  .sidebar:hover .workspace > div:nth-of-type(2) { display: block; }
+  .sidebar .workspace > svg { display: none; }
+  .sidebar:hover .workspace > svg { display: block; }
+
+  .sidebar .nav-group { display: flex; flex-direction: column; gap: 2px; }
+  .sidebar .nav-label { display: none; }
+  .sidebar:hover .nav-label { display: block; }
+
+  .sidebar .nav-item { justify-content: center; padding: 11px 0; gap: 0; }
+  .sidebar:hover .nav-item { justify-content: flex-start; padding: 10px 12px; gap: 12px; }
+  .sidebar .nav-item > span:not(.active-dot) { display: none; }
+  .sidebar:hover .nav-item > span:not(.active-dot) { display: inline; }
+  .sidebar .nav-item > svg { width: 19px; height: 19px; flex: 0 0 19px; }
+  .sidebar .active-dot { display: none; }
+
+  .sidebar .upgrade-card { display: none; }
+  .sidebar:hover .upgrade-card { display: block; }
+
+  .sidebar .profile { display: flex; align-items: center; justify-content: center; gap: 0; }
+  .sidebar:hover .profile { justify-content: flex-start; gap: 10px; }
+  .sidebar .profile > div:nth-of-type(2),
+  .sidebar .profile > svg { display: none; }
+  .sidebar:hover .profile > div:nth-of-type(2) { display: block; }
+  .sidebar:hover .profile > svg { display: block; }
+
+  /* ---------- tighter shell, denser cards ---------- */
+  .topbar { height: 62px; padding: 0 30px; }
+  .content { max-width: 1560px; padding: 22px 30px 16px; }
+  .welcome-row { margin-bottom: 16px; }
+  .welcome-row h1 { font-size: 23px; }
+  .eyebrow { font-size: 9.5px; }
+  .muted { font-size: 10.5px; }
+
+  .hero-card { min-height: 186px; padding: 20px 26px; border-radius: 14px; }
+
+  .stats-grid { gap: 10px; margin: 14px 0; }
+  .stat-card { padding: 12px 13px; border-radius: 11px; }
+  .stat-icon { width: 27px; height: 27px; margin-bottom: 6px; border-radius: 8px; }
+  .stat-icon svg { width: 15px; }
+  .stat-card > p { font-size: 10px; }
+  .stat-value { font-size: 21px; margin: 1px 0; }
+  .stat-note { font-size: 8.5px; }
+
+  .dashboard-grid { gap: 12px; grid-template-columns: 1.2fr 1fr; }
+  .bottom-grid { gap: 12px; }
+  .panel { padding: 14px 15px; border-radius: 11px; }
+  .panel-heading h3 { font-size: 12.5px; }
+  .panel-heading p { font-size: 8.5px; }
+  .task-list { margin-top: 10px; }
+  .task-row { min-height: 44px; }
+  .add-task { padding: 6px; margin-top: 8px; }
+  .sfr-panel { padding: 11px 14px; margin: 12px 0 0; }
+}
