@@ -1,9 +1,9 @@
-/* StudyFlow service worker — studyflow-v40
+/* StudyFlow service worker — studyflow-v41
    v32: pre-caches the app shell on install so the app really opens offline,
    keeps network-first for pages/scripts (fresh deploys win), and caches the
    CDN libraries (jsDelivr) and web fonts after first use so PDF tools, the
    tour and the STT engine keep working without a connection once downloaded. */
-const CACHE = 'studyflow-v40'
+const CACHE = 'studyflow-v41'
 const CDN_CACHE = 'studyflow-cdn-v32'
 
 /* Everything the app needs to open and work offline. Bump the list when a file is renamed. */
@@ -25,6 +25,7 @@ const SHELL = [
   '/StudyFlow/sf-libs2.js?v=1',
   '/StudyFlow/sf-search2.js?v=3',
   '/StudyFlow/sf-update.js?v=2',
+  '/StudyFlow/sf-install.js?v=1',
   '/StudyFlow/sf-supabase-config.js?v=1',
   '/StudyFlow/sf-supabase.js?v=1',
   '/StudyFlow/pdf.worker.min-yatZIOMy.mjs',
