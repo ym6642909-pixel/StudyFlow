@@ -122,6 +122,8 @@
     return /\.(pdf|docx?|pptx?|txt|md|rtf)$/i.test(s) ||
       /_{1,}/.test(s) ||
       /\b[0-9a-f]{8,}\b/i.test(s) ||
+      /* اسم ملف بشرطات وأرقام من غير مسافات: physics-30-pages-2، 3-long_ar */
+      (/^[A-Za-z0-9._-]+$/.test(s) && /[-._]/.test(s) && s.length >= 8) ||
       s.length > 90;
   }
   function cleanTitle(t) {
