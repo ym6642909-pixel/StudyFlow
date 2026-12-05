@@ -1,0 +1,27 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: اختبارات + فحص أرقام الإصدار
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - name: تثبيت الحزم
+        run: npm ci
+      - name: اختبارات Vitest
+        run: npm test
+      - name: أرقام الإصدار وقائمة الـ shell متطابقة
+        run: npm run check

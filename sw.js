@@ -3,7 +3,7 @@
    keeps network-first for pages/scripts (fresh deploys win), and caches the
    CDN libraries (jsDelivr) and web fonts after first use so PDF tools, the
    tour and the STT engine keep working without a connection once downloaded. */
-const CACHE = 'studyflow-v47'
+const CACHE = 'studyflow-vbca98275'
 const CDN_CACHE = 'studyflow-cdn-v32'
 
 /* Everything the app needs to open and work offline. Bump the list when a file is renamed. */
@@ -12,30 +12,32 @@ const SHELL = [
   '/StudyFlow/index.html',
   '/StudyFlow/manifest.webmanifest',
   '/StudyFlow/index-B7ciIj_4.css',
-  '/StudyFlow/sf-dense.css?v=1',
-  '/StudyFlow/1-index-libs7.js?v=8',
-  '/StudyFlow/2-sf-mindmap.js?v=2',
-  '/StudyFlow/3-sf-me.js?v=1',
-  '/StudyFlow/4-sf-driver.js?v=1',
-  '/StudyFlow/sf-extras.js?v=7',
-  '/StudyFlow/sf-data.js?v=3',
-  '/StudyFlow/sf-math.js?v=2',
-  '/StudyFlow/sf-export.js?v=3',
-  '/StudyFlow/sf-summary.js?v=1',
-  '/StudyFlow/sf-review.js?v=1',
-  '/StudyFlow/sf-stt.js?v=4',
-  '/StudyFlow/sf-feedback.js?v=2',
-  '/StudyFlow/sf-libs2.js?v=2',
-  '/StudyFlow/sf-search2.js?v=3',
-  '/StudyFlow/sf-update.js?v=2',
-  '/StudyFlow/sf-install.js?v=1',
-  '/StudyFlow/sf-supabase-config.js?v=1',
-  '/StudyFlow/sf-supabase.js?v=2',
+  '/StudyFlow/sf-dense.css?v=f090681e',
+  '/StudyFlow/1-index-libs7.js?v=6be3854c',
+  '/StudyFlow/2-sf-mindmap.js?v=415b1b01',
+  '/StudyFlow/3-sf-me.js?v=37005cef',
+  '/StudyFlow/4-sf-driver.js?v=2f4ff4a8',
+  '/StudyFlow/sf-data.js?v=c8bd0f8c',
+  '/StudyFlow/sf-export.js?v=0b88195c',
+  '/StudyFlow/sf-extras.js?v=2181ef6e',
+  '/StudyFlow/sf-feedback.js?v=38febd95',
+  '/StudyFlow/sf-install.js?v=31892ebd',
+  '/StudyFlow/sf-libs2.js?v=6fa31872',
+  '/StudyFlow/sf-math.js?v=0824735f',
+  '/StudyFlow/sf-review.js?v=e1bc7a26',
+  '/StudyFlow/sf-search2.js?v=e0f7bb3b',
+  '/StudyFlow/sf-stt.js?v=36e2c3ab',
+  '/StudyFlow/sf-summary.js?v=504e535b',
+  '/StudyFlow/sf-supabase-config.js?v=ea3e67fc',
+  '/StudyFlow/sf-supabase.js?v=4a05913f',
+  '/StudyFlow/sf-update.js?v=11e25a05',
   '/StudyFlow/pdf.worker.min-yatZIOMy.mjs',
-  '/StudyFlow/assets/icon-180.png',
-  '/StudyFlow/assets/icon-192.png',
-  '/StudyFlow/assets/icon-512.png',
-  '/StudyFlow/assets/icon.svg'
+  '/StudyFlow/assets/icon-180.png?v=f6dcb661',
+  '/StudyFlow/assets/icon-192.png?v=7a47e4a7',
+  '/StudyFlow/assets/icon-512.png?v=d0111025',
+  '/StudyFlow/assets/icon-maskable-192.png?v=d5d388b6',
+  '/StudyFlow/assets/icon-maskable-512.png?v=ad96f175',
+  '/StudyFlow/assets/icon.svg?v=2cf95ab9'
 ]
 
 const CDN_HOSTS = ['cdn.jsdelivr.net', 'fonts.googleapis.com', 'fonts.gstatic.com']

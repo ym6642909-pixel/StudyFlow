@@ -27,3 +27,34 @@ npm install
 npm run dev
 npm run build   # الناتج في dist/ — يُنشر كما هو على GitHub Pages
 ```
+
+### خطوة الإصدار (?v= وقائمة الـ shell)
+
+الموقع المنشور بيتكوّن من الملفات الجاهزة في جذر المستودع (مش من `dist/`)، ففيه خطوة واحدة
+بتحافظ على أرقام الإصدار متطابقة مع الملفات اللي على القرص:
+
+```
+npm run stamp   # بيكتب ?v=<hash> في index.html ويولّد SHELL + اسم الكاش في sw.js
+npm run check   # بيرجع بكود خطأ لو الملفين مش متزامنين مع الملفات
+```
+
+بعد أي تعديل في ملف من ملفات التطبيق: `npm run stamp` قبل الـ commit.
+
+### الاختبارات
+
+```
+npm test        # Vitest في بيئة jsdom على ملفات التطبيق نفسها
+```
+
+- `tests/cleanup.test.mjs`: `sfCleanTitle` و`sfCleanTex` و`texToPlain` من `sf-math.js`.
+- `tests/summary.test.mjs`: `health` و`parseMarked` و`batchPages` من `sf-summary.js`.
+
+`.github/workflows/ci.yml` بيشغّل `npm test` و`npm run check` على كل push و pull request.
+
+### الصور
+
+```
+npm run assets  # يولّد أيقونات maskable وصورة og:1200x630 بمتصفح Chrome
+```
+
+محتاج Chrome مثبّت على الجهاز، ومش جزء من الـ CI — المخرجات متكمّتة في git.
