@@ -452,7 +452,8 @@
     meta = meta || {};
     await fontsReady();
     var job = new Job({ title: meta.title || "ملخص", subtitle: meta.subtitle || "" });
-    job.render(mdEl);
+    /* المعادلات بترسم بـ KaTeX على الشاشة، والـ PDF بيترسم على canvas فبياخد نسخة نصية */
+    job.render(window.sfMathPlainClone ? window.sfMathPlainClone(mdEl) : mdEl);
     job.decorate();
     var bytes = await buildPdf(job);
     return { pages: job.pages.length, bytes: bytes, job: job };
@@ -479,9 +480,53 @@
   }
 
   /* يفتح الملخص لو مقفول، ثم يصدّره */
+  /* نافذة صغيرة تعدّل العنوان قبل التصدير (بيرجّع null لو المستخدم لغى) */
+  function askTitle(initial) {
+    return new Promise(function (resolve) {
+      var bg = document.createElement("div");
+      bg.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:100060;display:flex;align-items:center;justify-content:center;padding:16px;direction:rtl;font-family:Cairo,sans-serif";
+      var card = document.createElement("div");
+      card.style.cssText = "background:#fff;color:#182033;border-radius:16px;max-width:440px;width:100%;padding:18px;box-shadow:0 18px 44px rgba(0,0,0,.28)";
+      card.innerHTML = '<h3 style="margin:0 0 6px;font-size:17px">عنوان الملخص في الـ PDF</h3>' +
+        '<p style="margin:0 0 12px;font-size:13px;line-height:1.8;color:#4b5563">العنوان اتنضّف من اسم الملف. تقدر تعدّله قبل التصدير، وهيكتب في رأس وتذييل الصفحات.</p>';
+      var inp = document.createElement("input");
+      inp.type = "text";
+      inp.value = initial || "";
+      inp.setAttribute("dir", "auto");
+      inp.style.cssText = "width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #d1d5db;border-radius:10px;font:inherit;font-size:15px";
+      card.appendChild(inp);
+      var bar = document.createElement("div");
+      bar.style.cssText = "display:flex;gap:8px;margin-top:14px;flex-wrap:wrap";
+      var ok = document.createElement("button");
+      ok.type = "button"; ok.className = "primary-btn"; ok.textContent = "تصدير PDF";
+      var no = document.createElement("button");
+      no.type = "button"; no.className = "primary-btn"; no.textContent = "إلغاء";
+      no.style.background = "#eef0f4"; no.style.color = "#182033";
+      bar.appendChild(ok); bar.appendChild(no);
+      card.appendChild(bar);
+      bg.appendChild(card);
+      document.body.appendChild(bg);
+      var done = false;
+      function close(v) { if (done) return; done = true; if (bg.parentNode) bg.parentNode.removeChild(bg); resolve(v); }
+      ok.onclick = function () { close(inp.value); };
+      no.onclick = function () { close(null); };
+      bg.addEventListener("click", function (e) { if (e.target === bg) close(null); });
+      inp.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") { e.preventDefault(); close(inp.value); }
+        else if (e.key === "Escape") close(null);
+      });
+      setTimeout(function () { try { inp.focus(); inp.select(); } catch (e) {} }, 60);
+    });
+  }
+
   async function exportRow(row, btn) {
     var headEl = row.querySelector(".summary-head b");
     var title = headEl ? headEl.textContent.trim() : "ملخص";
+    /* عنوان منضّف + قابل للتعديل قبل التصدير */
+    var suggested = window.sfCleanTitle ? window.sfCleanTitle(title) : title;
+    var edited = await askTitle(suggested);
+    if (edited === null) return null;
+    var pdfTitle = String(edited || "").trim() || suggested || "ملخص";
     var old = btn ? btn.innerHTML : "";
     if (btn) { btn.innerHTML = "بنجهّز الـ PDF…"; btn.style.opacity = "0.7"; }
     try {
@@ -497,10 +542,10 @@
       var head2 = row.querySelector(".summary-head b");
       var small = row.querySelector(".summary-head small");
       var res = await build(md, {
-        title: head2 ? head2.textContent.trim() : title,
+        title: pdfTitle,
         subtitle: small ? small.textContent.trim() : ""
       });
-      download(res.bytes, safeName(title) + " - ملخص StudyFlow.pdf");
+      download(res.bytes, safeName(pdfTitle) + " - ملخص StudyFlow.pdf");
       toast("تم تنزيل الملخص PDF (" + res.pages + (res.pages === 1 ? " صفحة" : " صفحات") + ")");
       return res;
     } catch (err) {
