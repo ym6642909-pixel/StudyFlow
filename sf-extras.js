@@ -6,25 +6,35 @@
     confetti: 'https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.4/dist/confetti.browser.min.js',
     driverJs: 'https://cdn.jsdelivr.net/npm/driver.js@1.14.0/dist/driver.js.iife.js',
     driverCss: 'https://cdn.jsdelivr.net/npm/driver.js@1.14.0/dist/driver.css',
-    comlink: 'https://cdn.jsdelivr.net/npm/comlink@4.4.2/dist/umd/comlink.min.js',
-    pdfLib: 'https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js'
+    /* comlink + pdf-lib محليين في /vendor: الـ Web Worker بتحمّلهم بـ importScripts اللي
+       مش بتدعم integrity، فبدل ما تتحمّل من CDN من غير تحقق، بقت جزء من الموقع نفسه. */
+    comlink: '/StudyFlow/vendor/comlink.min.js',
+    pdfLib: '/StudyFlow/vendor/pdf-lib.min.js'
+  };
+  /* بصمات SRI للمكتبات اللي بتتحمّل من CDN: لو الملف اتغيّر عند المصدر المتصفح يرفض يشغّله. */
+  var SRI = {
+    confetti: 'sha384-JSZXO0kKYHTylAsDYTb+7Kg2eUyalm19b8Pydcdf8sQ1cCKYZr9lLahoKT9+LFY5',
+    driverJs: 'sha384-0fSBYDd+zN+yo/szH/rAT0tN30dPGCDcfyS9XXEQtz/tXLMqBh/ewu0KDMlZQKjQ',
+    driverCss: 'sha384-BJfO5/tOobs3YQKlK7AV19ilZxd21Hf8EaBcHREEzsJqlntNPqPWP27BSUqHQ45G'
   };
   var loaded = {};
-  function loadScript(url) {
+  function loadScript(url, sri) {
     if (loaded[url]) return loaded[url];
     loaded[url] = new Promise(function (res, rej) {
       var s = document.createElement('script');
       s.src = url; s.async = true;
+      if (sri) { s.integrity = sri; s.crossOrigin = 'anonymous'; }
       s.onload = function () { res(); };
       s.onerror = function () { delete loaded[url]; rej(new Error('تعذر تحميل مكتبة من الإنترنت. تأكد من الاتصال وجرّب تاني.')); };
       document.head.appendChild(s);
     });
     return loaded[url];
   }
-  function loadCss(url) {
+  function loadCss(url, sri) {
     if (document.querySelector('link[data-sf="' + url + '"]')) return;
     var l = document.createElement('link');
     l.rel = 'stylesheet'; l.href = url; l.setAttribute('data-sf', url);
+    if (sri) { l.integrity = sri; l.crossOrigin = 'anonymous'; }
     document.head.appendChild(l);
   }
   function el(tag, attrs, html) {
@@ -67,7 +77,7 @@
   function today() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
   function burst(big) {
     if (reduced()) return;
-    loadScript(V.confetti).then(function () {
+    loadScript(V.confetti, SRI.confetti).then(function () {
       if (!window.confetti) return;
       if (big) {
         window.confetti({ particleCount: 160, spread: 100, origin: { y: 0.6 }, zIndex: 100001 });
@@ -149,8 +159,8 @@
     var menuBtn = document.querySelector('.mobile-menu');
     if (sidebarOffscreen() && menuBtn) { menuBtn.click(); opened = true; }
     var have = window.driver && window.driver.js && window.driver.js.driver;
-    if (!have) loadCss(V.driverCss);
-    (have ? Promise.resolve() : loadScript(V.driverJs)).then(function () {
+    if (!have) loadCss(V.driverCss, SRI.driverCss);
+    (have ? Promise.resolve() : loadScript(V.driverJs, SRI.driverJs)).then(function () {
       return new Promise(function (r) { setTimeout(r, opened ? 450 : 0); });
     }).then(function () {
       var ns = window.driver && window.driver.js;

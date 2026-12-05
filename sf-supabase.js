@@ -8,7 +8,7 @@
   function readJson(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
   function el(tag, attrs, html) { var e = document.createElement(tag); if (attrs) for (var k in attrs) e.setAttribute(k, attrs[k]); if (html != null) e.innerHTML = html; return e; }
   function esc(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
-  function loadScript(u) { return new Promise(function (res, rej) { if (window.supabase && window.supabase.createClient) return res(); var s = document.createElement('script'); s.src = u; s.onload = function () { res(); }; s.onerror = function () { rej(new Error('تعذر تحميل مكتبة الحساب. تأكد من الاتصال.')); }; document.head.appendChild(s); }); }
+  function loadScript(u) { return new Promise(function (res, rej) { if (window.supabase && window.supabase.createClient) return res(); var s = document.createElement('script'); s.src = u; s.integrity = 'sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ'; s.crossOrigin = 'anonymous'; s.onload = function () { res(); }; s.onerror = function () { rej(new Error('تعذر تحميل مكتبة الحساب. تأكد من الاتصال.')); }; document.head.appendChild(s); }); }
   function getClient() {
     if (client) return Promise.resolve(client);
     return loadScript(URL_SB).then(function () {

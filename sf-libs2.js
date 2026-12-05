@@ -9,10 +9,19 @@
   'use strict';
   var CDN = 'https://cdn.jsdelivr.net/npm/';
 
-  function loadScript(src) {
+  /* بصمات SRI + نسخ مثبّتة بالظبط: لو الملف اتغيّر عند المصدر المتصفح يرفض يشغّله. */
+  var SRI = {
+    tesseract: 'sha384-2BQ3U3OdKOb0Uczxqr41I9UvZkzr4V9Hv8uSzMMZAlmhsFClvdZX5wi5fDCzG+tM',
+    d3: 'sha384-LxfWGZyh6PaLjBRPf7NWiEYs9Mn0UQ6ZmqbLLZhxlOBBNWF2a2K0Pfc5efkrNnhQ',
+    markmapView: 'sha384-Q/2tZwevUze9XwrrDHllMasqmUjcfgDdcfZjt49+16fHY5TOHnFgUajUJ6klTKml',
+    katexJs: 'sha384-CwjPRVHTvLiMBFjEoij+QZViMV5rhTOIp7CJzl24JEqpRDA1sJFHVXXLURktbYYp',
+    katexCss: 'sha384-nH0MfJ44wi1dd7w6jinlyBgljjS8EJAh2JBoRad8a3VDw2K69vfaaqm4WnR+gXtA'
+  };
+  function loadScript(src, sri) {
     return new Promise(function (res, rej) {
       var s = document.createElement('script');
       s.src = src;
+      if (sri) { s.integrity = sri; s.crossOrigin = 'anonymous'; }
       s.onload = function () { res(); };
       s.onerror = function () { rej(new Error('load ' + src)); };
       document.head.appendChild(s);
@@ -40,7 +49,7 @@
   /* ---------- OCR: scanned PDF -> text (tesseract.js) ---------- */
   var tessP = null, ocrBusy = false, ocrPage = 0, ocrPages = 0;
   function loadTess() {
-    if (!tessP) tessP = loadScript(CDN + 'tesseract.js@7/dist/tesseract.min.js');
+    if (!tessP) tessP = loadScript(CDN + 'tesseract.js@7.0.0/dist/tesseract.min.js', SRI.tesseract);
     return tessP;
   }
   window.__sfPdfOcr = async function (buf) {
@@ -93,7 +102,7 @@
   };
 
   /* ---------- FSRS scheduling for smart review (ts-fsrs) ---------- */
-  import(CDN + 'ts-fsrs@6/+esm').then(function (m) {
+  import(CDN + 'ts-fsrs@6.0.1/+esm').then(function (m) {
     try {
       var inst = m.fsrs({ enable_fuzz: false });
       function revive(fc) {
@@ -137,8 +146,8 @@
   var mmViewP = null, mmLibP = null;
   function loadMM() {
     if (!mmViewP) {
-      mmViewP = loadScript(CDN + 'd3@7/dist/d3.min.js').then(function () {
-        return loadScript(CDN + 'markmap-view@0.18.13/dist/browser/index.js');
+      mmViewP = loadScript(CDN + 'd3@7.9.2/dist/d3.min.js', SRI.d3).then(function () {
+        return loadScript(CDN + 'markmap-view@0.18.13/dist/browser/index.js', SRI.markmapView);
       });
     }
     if (!mmLibP) mmLibP = import(CDN + 'markmap-lib@0.18.13/+esm');
@@ -212,9 +221,10 @@
       katexP = new Promise(function (res, rej) {
         var l = document.createElement('link');
         l.rel = 'stylesheet';
-        l.href = CDN + 'katex@0.16/dist/katex.min.css';
+        l.href = CDN + 'katex@0.16.47/dist/katex.min.css';
+        l.integrity = SRI.katexCss; l.crossOrigin = 'anonymous';
         document.head.appendChild(l);
-        loadScript(CDN + 'katex@0.16/dist/katex.min.js').then(res, rej);
+        loadScript(CDN + 'katex@0.16.47/dist/katex.min.js', SRI.katexJs).then(res, rej);
       });
     }
     return katexP;

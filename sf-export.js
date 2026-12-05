@@ -376,7 +376,7 @@
   function ensurePdfLib() {
     if (window.PDFLib) return Promise.resolve(true);
     if (!window.__sfExportPdfLib) {
-      window.__sfExportPdfLib = loadScript("https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js");
+      window.__sfExportPdfLib = loadScript("/StudyFlow/vendor/pdf-lib.min.js");
     }
     return window.__sfExportPdfLib.then(function () {
       if (!window.PDFLib) throw new Error("pdf-lib-missing");

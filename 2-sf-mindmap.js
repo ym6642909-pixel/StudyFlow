@@ -15,6 +15,7 @@
         } else {
           var l = document.createElement('link');
           l.id = 'sfm-me-css'; l.rel = 'stylesheet'; l.href = CDN + ME_VER + 'MindElixir.css';
+          l.integrity = 'sha384-ZlsIHYFLJp9HPIsMRkUS/QnQnjadJHJtdDdDbTZRoMFJxhylWJFQ6I80KPmjif7V'; l.crossOrigin = 'anonymous';
           document.head.appendChild(l);
         }
       }
