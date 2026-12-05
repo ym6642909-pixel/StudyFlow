@@ -1,8 +1,8 @@
 /* StudyFlow — «بياناتك على الجهاز ده»: تنبيه واضح + نسخة احتياطية JSON (تصدير واسترجاع).
    كل الملفات والملخصات والبطاقات متخزنة في المتصفح (IndexedDB + localStorage)، ومفيش
    سيرفر بيستقبلها. يعني لو المستخدم مسح بيانات المتصفح، أو فتح من جهاز تاني، مش هيلاقي
-   حاجة. الملف ده بيحط تنبيه واضح في لوحة التحكم والإعدادات، وبيسمح بتنزيل نسخة واحدة
-   JSON فيها كل حاجة (بما فيها ملفات الـ PDF نفسها) واسترجاعها على أي جهاز. */
+   حاجة. الملف ده بيحط تنبيه واضح في صفحة الإعدادات (مكانه المتفق عليه)، وبيسمح بتنزيل
+   نسخة واحدة JSON فيها كل حاجة (بما فيها ملفات الـ PDF نفسها) واسترجاعها على أي جهاز. */
 (function () {
   'use strict';
   if (window.__sfDataReady) return;
@@ -398,18 +398,12 @@
     }
     var content = document.querySelector('.content');
     if (!content) return;
-    var pn = pageName();
-    if (pn !== 'لوحة التحكم' && pn !== 'الإعدادات') return;
+    /* الكارت في الإعدادات بس: مكان واحد واضح، ومش بياخد مساحة في لوحة التحكم. */
+    if (pageName() !== 'الإعدادات') return;
     var box = content.querySelector('#sf-data-card');
     if (!box) {
       box = el('div', { id: 'sf-data-card', class: 'panel' }, PANEL_HTML);
-      if (pn === 'لوحة التحكم') {
-        var wr = content.querySelector('.welcome-row');
-        if (wr && wr.nextSibling) content.insertBefore(box, wr.nextSibling);
-        else content.insertBefore(box, content.firstChild);
-      } else {
-        content.appendChild(box);
-      }
+      content.appendChild(box);
     }
     wire(box);
   }
