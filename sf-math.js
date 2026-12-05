@@ -181,7 +181,12 @@
     '.sf-tex{display:inline-block;max-width:100%;vertical-align:middle;unicode-bidi:isolate;direction:ltr}' +
     '.sf-tex-d{display:block;margin:8px 0;text-align:center;unicode-bidi:isolate;direction:ltr;overflow-x:auto;overflow-y:hidden}' +
     '.sf-tex-raw{display:inline-block;unicode-bidi:isolate;direction:ltr;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.95em;background:#f3f4f6;border-radius:6px;padding:1px 6px}' +
-    '.sf-tex-err{color:#b91c1c}';
+    '.sf-tex-err{color:#b91c1c}' +
+    '.sf-tbl{overflow-x:auto;margin:10px 0}' +
+    '.sf-tbl table{width:100%;border-collapse:collapse;font-size:13px;background:#fff}' +
+    '.sf-tbl th,.sf-tbl td{border:1px solid rgba(127,127,127,.35);padding:6px 8px;text-align:center;vertical-align:middle}' +
+    '.sf-tbl th{background:rgba(110,98,213,.12);font-weight:700}' +
+    '.sf-tbl tbody tr:nth-child(even) td{background:rgba(127,127,127,.06)}';
   function ensureCss() {
     if (document.getElementById('sf-math-css')) return;
     var st = document.createElement('style');
@@ -263,6 +268,22 @@
       repl.textContent = plain;
       if (s.parentNode) s.parentNode.replaceChild(repl, s);
     }
+    /* الجداول بتتحول لسطور نصية لأن التصدير بيرسم على canvas */
+    var tables = clone.querySelectorAll('table');
+    for (var t = 0; t < tables.length; t++) {
+      var tb = tables[t];
+      var holder = document.createElement('div');
+      var trs = tb.querySelectorAll('tr');
+      for (var r = 0; r < trs.length; r++) {
+        var tds = trs[r].querySelectorAll('th,td');
+        var parts = [];
+        for (var c = 0; c < tds.length; c++) parts.push((tds[c].textContent || '').trim());
+        var row = document.createElement('p');
+        row.textContent = parts.join('  ·  ');
+        holder.appendChild(row);
+      }
+      if (tb.parentNode) tb.parentNode.replaceChild(holder, tb);
+    }
     return clone;
   };
   window.sfCleanTex = sfCleanTex;
@@ -325,6 +346,7 @@
     setTimeout(function () { busy = false; try { scan(); } catch (e) {} }, 160);
   });
   function boot() {
+    ensureCss();
     migrateTitles();
     try { mo.observe(document.body, { childList: true, subtree: true }); } catch (e) {}
     scan();

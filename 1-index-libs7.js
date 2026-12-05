@@ -267,7 +267,42 @@ Error generating stack: `+v.message+`
  *
  * This source code is licensed under the ISC license.
  * See the LICENSE file in the root directory of this source tree.
- */const Io=Ne("X",[["path",{d:"M18 6 6 18",key:"1bl5f8"}],["path",{d:"m6 6 12 12",key:"d8bk6v"}]]),be={tasks:"sf_tasks",focus:"sf_focus",ai:"sf_ai_v2",chat:"sf_chat",decks:"sf_decks",cards:"sf_cards",bank:"sf_bank",quizzes:"sf_quizzes",results:"sf_results",summaries:"sf_summaries",pdfs:"sf_pdfs",maps:"sf_maps"};function mp(f,t){try{const e=localStorage.getItem(f);return e?JSON.parse(e):t}catch{return t}}function $t(f,t){try{localStorage.setItem(f,JSON.stringify(t))}catch{}}function Ge(f){const t=mp(f,[]);return Array.isArray(t)?t:[]}function uE(){try{if(localStorage.getItem("sf_migrated_v2"))return;const f=mp("sf_tasks",[]);if(Array.isArray(f)&&f.length>0){const e=f[0];if(e&&typeof e=="object"&&!("subject"in e)){const s=f.map(r=>{const a=r;return{id:typeof a.id=="string"?a.id:Qt(),title:String(a.title??""),subject:"",date:typeof a.date=="string"&&a.date?a.date:Ht(),time:typeof a.time=="string"?a.time:"",notes:typeof a.notes=="string"?a.notes:"",done:!!a.done,doneAt:a.done?Date.now():void 0,createdAt:Date.now()}});$t("sf_tasks",s)}}const t=mp("sf_focus",[]);Array.isArray(t)||localStorage.removeItem("sf_focus"),localStorage.removeItem("sf_ai"),localStorage.setItem("sf_migrated_v2","1")}catch{}}function Qt(){return`${Date.now().toString(36)}-${Math.random().toString(36).slice(2,8)}`}function Ht(f=new Date){const t=f.getFullYear(),e=String(f.getMonth()+1).padStart(2,"0"),s=String(f.getDate()).padStart(2,"0");return`${t}-${e}-${s}`}function Lo(f,t){const[e,s,r]=f.split("-").map(Number),a=new Date(e,s-1,r);return a.setDate(a.getDate()+t),Ht(a)}const Lx=["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"],hE=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];function cy(f){const[t,e,s]=f.split("-").map(Number);return Lx[new Date(t,e-1,s).getDay()]}function dE(f){return cy(f).replace("ال","")[0]||""}function dd(f=new Date){const t=f.getDate().toLocaleString("ar-EG"),e=f.getFullYear().toLocaleString("ar-EG",{useGrouping:!1});return`${Lx[f.getDay()]}، ${t} ${hE[f.getMonth()]} ${e}`}function fE(f=new Date){const t=f.getHours();return t>=5&&t<12?"صباح الخير":t>=12&&t<17?"نهارك سعيد":t<5?"ليلة سعيدة":"مساء الخير"}const pE={url:"https://studyflow-ai.ym6642909.workers.dev",model:"gemini-3.5-flash-lite",key:""};function Nv(){const f={...pE,...mp(be.ai,{})};if(!f.key.trim()&&f.url==="https://generativelanguage.googleapis.com/v1beta/openai")f.url=pE.url;return f}function Vp(){const f=Nv();return f.key.trim().length>0||f.url.includes("workers.dev")}function sfMd(f){const e=x=>x.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");const B=x=>e(x).replace(/\*\*([^*]+)\*\*/g,"<strong>$1</strong>");let out="",list=!1;for(const ln of String(f||"").split(/\r?\n/)){const t=ln.trim();if(!t||/^-{3,}$/.test(t)){if(list){out+="</ul>";list=!1}continue}let m;if(m=t.match(/^#{1,6}\s+(.*)/)){if(list){out+="</ul>";list=!1}out+="<h4>"+B(m[1])+"</h4>";continue}if(m=t.match(/^(?:[-*\u2022]|\d+[.)])\s+(.*)/)){if(!list){out+="<ul>";list=!0}out+="<li>"+B(m[1])+"</li>";continue}if(list){out+="</ul>";list=!1}out+="<p>"+B(t)+"</p>"}if(list)out+="</ul>";return out}
+ */const Io=Ne("X",[["path",{d:"M18 6 6 18",key:"1bl5f8"}],["path",{d:"m6 6 12 12",key:"d8bk6v"}]]),be={tasks:"sf_tasks",focus:"sf_focus",ai:"sf_ai_v2",chat:"sf_chat",decks:"sf_decks",cards:"sf_cards",bank:"sf_bank",quizzes:"sf_quizzes",results:"sf_results",summaries:"sf_summaries",pdfs:"sf_pdfs",maps:"sf_maps"};function mp(f,t){try{const e=localStorage.getItem(f);return e?JSON.parse(e):t}catch{return t}}function $t(f,t){try{localStorage.setItem(f,JSON.stringify(t))}catch{}}function Ge(f){const t=mp(f,[]);return Array.isArray(t)?t:[]}function uE(){try{if(localStorage.getItem("sf_migrated_v2"))return;const f=mp("sf_tasks",[]);if(Array.isArray(f)&&f.length>0){const e=f[0];if(e&&typeof e=="object"&&!("subject"in e)){const s=f.map(r=>{const a=r;return{id:typeof a.id=="string"?a.id:Qt(),title:String(a.title??""),subject:"",date:typeof a.date=="string"&&a.date?a.date:Ht(),time:typeof a.time=="string"?a.time:"",notes:typeof a.notes=="string"?a.notes:"",done:!!a.done,doneAt:a.done?Date.now():void 0,createdAt:Date.now()}});$t("sf_tasks",s)}}const t=mp("sf_focus",[]);Array.isArray(t)||localStorage.removeItem("sf_focus"),localStorage.removeItem("sf_ai"),localStorage.setItem("sf_migrated_v2","1")}catch{}}function Qt(){return`${Date.now().toString(36)}-${Math.random().toString(36).slice(2,8)}`}function Ht(f=new Date){const t=f.getFullYear(),e=String(f.getMonth()+1).padStart(2,"0"),s=String(f.getDate()).padStart(2,"0");return`${t}-${e}-${s}`}function Lo(f,t){const[e,s,r]=f.split("-").map(Number),a=new Date(e,s-1,r);return a.setDate(a.getDate()+t),Ht(a)}const Lx=["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"],hE=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];function cy(f){const[t,e,s]=f.split("-").map(Number);return Lx[new Date(t,e-1,s).getDay()]}function dE(f){return cy(f).replace("ال","")[0]||""}function dd(f=new Date){const t=f.getDate().toLocaleString("ar-EG"),e=f.getFullYear().toLocaleString("ar-EG",{useGrouping:!1});return`${Lx[f.getDay()]}، ${t} ${hE[f.getMonth()]} ${e}`}function fE(f=new Date){const t=f.getHours();return t>=5&&t<12?"صباح الخير":t>=12&&t<17?"نهارك سعيد":t<5?"ليلة سعيدة":"مساء الخير"}const pE={url:"https://studyflow-ai.ym6642909.workers.dev",model:"gemini-3.5-flash-lite",key:""};function Nv(){const f={...pE,...mp(be.ai,{})};if(!f.key.trim()&&f.url==="https://generativelanguage.googleapis.com/v1beta/openai")f.url=pE.url;return f}function Vp(){const f=Nv();return f.key.trim().length>0||f.url.includes("workers.dev")}function sfMd(f){
+  const e=x=>x.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  const B=x=>e(x).replace(/\*\*([^*]+)\*\*/g,"<strong>$1</strong>");
+  const cells=t=>t.replace(/^\|/,"").replace(/\|$/,"").split("|").map(c=>c.trim());
+  let out="",list=false,rows=null;
+  const closeList=()=>{if(list){out+="</ul>";list=false}};
+  const closeTable=()=>{
+    if(!rows||!rows.length)return;
+    const head=rows[0],body=rows.slice(1);
+    out+='<div class="sf-tbl"><table><thead><tr>'+head.map(c=>"<th>"+B(c)+"</th>").join("")+"</tr></thead><tbody>";
+    for(const r of body){out+="<tr>"+r.map(c=>"<td>"+B(c)+"</td>").join("")+"</tr>"}
+    out+="</tbody></table></div>";rows=null;
+  };
+  for(const ln of String(f||"").split(/\r?\n/)){
+    const t=ln.trim();
+    if(t.charAt(0)==="|"&&t.indexOf("|",1)>0){
+      const row=cells(t);
+      const sep=row.every(c=>/^:?-{2,}:?$/.test(c));
+      if(sep){continue}
+      closeList();
+      if(!rows)rows=[];
+      rows.push(row);
+      continue;
+    }
+    if(rows)closeTable();
+    if(!t||/^-{3,}$/.test(t)){closeList();continue}
+    let m;
+    if(m=t.match(/^#{1,6}\s+(.*)/)){closeList();out+="<h4>"+B(m[1])+"</h4>";continue}
+    if(m=t.match(/^(?:[-*\u2022]|\d+[.)])\s+(.*)/)){if(!list){out+="<ul>";list=true}out+="<li>"+B(m[1])+"</li>";continue}
+    closeList();
+    out+="<p>"+B(t)+"</p>";
+  }
+  if(rows)closeTable();
+  closeList();
+  return out;
+}
 function sfCjk(m){try{if(!/[\u3400-\u9fff]/.test(JSON.stringify(m)))return m;return[{role:"system",content:"ملاحظة مهمة: المحتوى المصدر يحتوي على نص صيني. تعامل معه بدقة تامة: احتفظ بالكلمات والجمل الصينية كما هي بالحروف الصينية (الهانزي) مع كتابة البينيين (pinyin) بين قوسين عند الحاجة، واكتب الشرح والتعليمات والإجابات بالعربية. لا ترفض المحتوى ولا تقل إنه غير مفهوم. التزم بصيغة الإخراج المطلوبة (مثل JSON) حرفيًا وأغلق كل النصوص بشكل صحيح حتى لو احتوت على رموز صينية أو علامات اقتباس صينية."},...m]}catch{return m}}
 function sfDevId(){try{var k=localStorage.getItem("sf_device_id");if(!k||k.length<6){k="d"+Date.now().toString(36)+Math.random().toString(36).slice(2,10);localStorage.setItem("sf_device_id",k)}return k}catch(e){return"anon"}}
 async function fd(f,t=Nv(),e){var c,u,d;const s=t.url.trim().replace(/\/+$/,"");
