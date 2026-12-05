@@ -3,7 +3,7 @@
    keeps network-first for pages/scripts (fresh deploys win), and caches the
    CDN libraries (jsDelivr) and web fonts after first use so PDF tools, the
    tour and the STT engine keep working without a connection once downloaded. */
-const CACHE = 'studyflow-vbca98275'
+const CACHE = 'studyflow-v588486ff'
 const CDN_CACHE = 'studyflow-cdn-v32'
 
 /* Everything the app needs to open and work offline. Bump the list when a file is renamed. */
@@ -13,6 +13,7 @@ const SHELL = [
   '/StudyFlow/manifest.webmanifest',
   '/StudyFlow/index-B7ciIj_4.css',
   '/StudyFlow/sf-dense.css?v=f090681e',
+  '/StudyFlow/sf-theme.css?v=ece9b69e',
   '/StudyFlow/1-index-libs7.js?v=6be3854c',
   '/StudyFlow/2-sf-mindmap.js?v=415b1b01',
   '/StudyFlow/3-sf-me.js?v=37005cef',
@@ -30,6 +31,7 @@ const SHELL = [
   '/StudyFlow/sf-summary.js?v=504e535b',
   '/StudyFlow/sf-supabase-config.js?v=ea3e67fc',
   '/StudyFlow/sf-supabase.js?v=4a05913f',
+  '/StudyFlow/sf-theme.js?v=755362d8',
   '/StudyFlow/sf-update.js?v=11e25a05',
   '/StudyFlow/pdf.worker.min-yatZIOMy.mjs',
   '/StudyFlow/assets/icon-180.png?v=f6dcb661',
