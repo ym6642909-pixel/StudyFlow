@@ -31,6 +31,14 @@
   }
   var uid = function () { return 'n' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4); };
   var PAL = ['#6485f4', '#e5484d', '#30a46c', '#f5a524', '#8e4ec6', '#0fb5ba', '#e93d82', '#7c8a3a'];
+  /* node types from the study-map spec: label + colour used in both layouts */
+  var TYPE_AR = { law: 'قانون', definition: 'تعريف', rule: 'قاعدة', example: 'مثال', unit: 'وحدة', note: 'ملاحظة', warning: 'تنبيه' };
+  var TYPE_BG = { law: '#e8edff', definition: '#e6f7ef', rule: '#fff4e0', example: '#f2ecff', unit: '#e4f6f8', note: '#f1f3f9', warning: '#ffe9e9' };
+  var TYPE_FG = { law: '#2b3fa8', definition: '#1c7a4a', rule: '#9a5b00', example: '#5b2ea6', unit: '#0a6b74', note: '#4a5468', warning: '#a11d1d' };
+  /* dark-theme tints: dark surface, light text, same hue per type */
+  var TYPE_BG_DARK = { law: '#1c2a5e', definition: '#123d2c', rule: '#3f2c0a', example: '#2c1c52', unit: '#0b3a40', note: '#232b3d', warning: '#4a1717' };
+  var TYPE_FG_DARK = { law: '#cdd7ff', definition: '#b8ecd2', rule: '#ffdba8', example: '#dcc9ff', unit: '#b6e9ef', note: '#cfd8ea', warning: '#ffc2c2' };
+  function isDark() { return document.documentElement.getAttribute('data-sf-theme') === 'dark'; }
   var NEW_TXT = 'فكرة جديدة';
 
   function injectCss() {
@@ -60,7 +68,19 @@
       '.sfr-node{position:absolute;width:max-content;max-width:170px;padding:6px 12px;border-radius:999px;border:2px solid #6485f4;background:#fff;color:#1c2333;font:600 13px/1.35 Cairo,system-ui,sans-serif;text-align:center;white-space:normal;word-break:break-word;unicode-bidi:plaintext;cursor:pointer;box-sizing:border-box;user-select:none;-webkit-user-select:none}',
       '.sfr-node.root{width:max-content;max-width:200px;font-size:16px;font-weight:800;color:#fff;background:#3b4cca;border-color:#3b4cca;padding:12px 18px}',
       '.sfr-node.sel{box-shadow:0 0 0 3px #f5a52499}',
-      '.sfr-node[contenteditable=true]{cursor:text;user-select:text;-webkit-user-select:text;outline:none}'
+      '.sfr-node[contenteditable=true]{cursor:text;user-select:text;-webkit-user-select:text;outline:none}',
+      '.sfr-node{display:flex;flex-direction:column;gap:2px;align-items:center}',
+      '.sfr-chip{font:700 10px/1 Cairo,system-ui,sans-serif;padding:2px 6px;border-radius:999px;background:#ffffffdd;color:#333;letter-spacing:.2px}',
+      '.sfr-sub{font:500 10px/1.25 Cairo,system-ui,sans-serif;color:#3c4560;max-width:160px;white-space:normal}',
+      '.sfr-node.t-law{border-color:#2b3fa8}.sfr-node.t-definition{border-color:#1c7a4a}.sfr-node.t-rule{border-color:#9a5b00}.sfr-node.t-example{border-color:#5b2ea6}.sfr-node.t-unit{border-color:#0a6b74}.sfr-node.t-note{border-color:#4a5468}.sfr-node.t-warning{border-color:#a11d1d}',
+      '.sfm-meta{display:block;margin-top:3px;font:600 10px/1.3 Cairo,system-ui,sans-serif;color:#3c4560;unicode-bidi:plaintext;pointer-events:none}',
+      '.sfm-meta .sfm-formula{display:block;direction:ltr;unicode-bidi:isolate;font-family:ui-monospace,monospace;font-size:10px}',
+      '.sfm-meta .sfm-note{display:block;font-weight:500}',
+      '.sfm-meta .sfm-page{display:inline-block;margin-inline-start:4px;opacity:.75}',
+      '.sfm-legend{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:11px;color:#5a6480}',
+      '.sfm-chip{display:inline-block;padding:2px 8px;border-radius:999px;font-weight:700;font-size:11px;line-height:1.5}',
+      '.sfm-chip.t-law{background:#e8edff;color:#2b3fa8}.sfm-chip.t-definition{background:#e6f7ef;color:#1c7a4a}.sfm-chip.t-rule{background:#fff4e0;color:#9a5b00}.sfm-chip.t-example{background:#f2ecff;color:#5b2ea6}.sfm-chip.t-unit{background:#e4f6f8;color:#0a6b74}.sfm-chip.t-note{background:#f1f3f9;color:#4a5468}.sfm-chip.t-warning{background:#ffe9e9;color:#a11d1d}',
+      '.sfm-info{flex:1 1 100%;min-height:18px;font-size:12px;color:#5a6480;unicode-bidi:plaintext}'
     ].join('\n');
     document.head.appendChild(s);
   }
@@ -68,9 +88,19 @@
   /* ---------- tree helpers (app shape) ---------- */
   function find(n, id) { if (n.id === id) return n; for (var i = 0; i < n.children.length; i++) { var r = find(n.children[i], id); if (r) return r; } return null; }
   function removeId(n, id) { n.children = n.children.filter(function (c) { return c.id !== id; }); n.children.forEach(function (c) { removeId(c, id); }); }
-  function clone(n) { return { id: n.id, text: n.text, children: (n.children || []).map(clone) }; }
-  function norm(n) { return { id: n.id || uid(), text: String(n.text == null ? '' : n.text), children: (n.children || []).map(norm) }; }
-  function toME(n) { return { id: n.id, topic: n.text, children: n.children.map(toME) }; }
+  function esc(v) { return String(v).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function extra(n) { var o = {}; if (n.type) o.type = String(n.type); if (n.formula) o.formula = String(n.formula); if (n.note) o.note = String(n.note); if (n.page != null && n.page !== '') o.page = n.page; return o; }
+  function withExtra(o, n) { var x = extra(n); for (var k in x) o[k] = x[k]; return o; }
+  function clone(n) { return withExtra({ id: n.id, text: n.text, children: (n.children || []).map(clone) }, n); }
+  function norm(n) { return withExtra({ id: n.id || uid(), text: String(n.text == null ? '' : n.text), children: (n.children || []).map(norm) }, n); }
+  function toME(n) {
+    var o = { id: n.id, topic: n.text, children: n.children.map(toME) };
+    if (n.type && TYPE_BG[n.type]) {
+      var bg = (isDark() ? TYPE_BG_DARK : TYPE_BG)[n.type], fg = (isDark() ? TYPE_FG_DARK : TYPE_FG)[n.type];
+      o.style = { background: bg, color: fg, border: '1px solid ' + fg };
+    }
+    return o;
+  }
   function fromME(n) { return { id: n.id, text: String(n.topic == null ? '' : n.topic).replace(/<[^>]*>/g, ''), children: (n.children || []).map(fromME) }; }
   function md(n, d) { var s = new Array(d + 1).join('  ') + '- ' + n.text.replace(/\n/g, ' ') + '\n'; n.children.forEach(function (c) { s += md(c, d + 1); }); return s; }
   function leaves(n) { return n.children.length ? n.children.reduce(function (a, c) { return a + leaves(c); }, 0) : 1; }
@@ -118,8 +148,17 @@
       extent = D * step + 120;
       pos.forEach(function (p) {
         var el = document.createElement('div');
-        el.className = 'sfr-node' + (p.d === 0 ? ' root' : '') + (p.n.id === selId ? ' sel' : '');
-        el.textContent = p.n.text || ' ';
+        el.className = 'sfr-node' + (p.d === 0 ? ' root' : '') + (p.n.id === selId ? ' sel' : '') + (p.n.type ? ' t-' + p.n.type : '');
+        var tx = document.createElement('span'); tx.className = 'sfr-txt'; tx.textContent = p.n.text || ' ';
+        el.appendChild(tx);
+        if (p.d > 0 && p.n.type && TYPE_AR[p.n.type]) {
+          var chip = document.createElement('span'); chip.className = 'sfr-chip'; chip.textContent = TYPE_AR[p.n.type]; el.appendChild(chip);
+        }
+        if (p.d > 0 && (p.n.formula || p.n.note)) {
+          var sub = document.createElement('span'); sub.className = 'sfr-sub';
+          sub.textContent = (p.n.formula || p.n.note) + (p.n.page != null && p.n.page !== '' ? ' · ص ' + p.n.page : '');
+          el.appendChild(sub);
+        }
         el.dataset.id = p.n.id;
         if (p.d > 0) el.style.borderColor = PAL[p.bi % PAL.length];
         var x = p.r * Math.cos(p.th), y = p.r * Math.sin(p.th);
@@ -215,6 +254,12 @@
     var bSide = btn('أفقي', ''), bRad = btn('دائري', '');
     seg.appendChild(bSide); seg.appendChild(bRad);
     [inp, bSave, bAdd, bDel, seg, bMd].forEach(function (x) { bar.appendChild(x); });
+    var info = document.createElement('div'); info.className = 'sfm-info';
+    var legend = document.createElement('div'); legend.className = 'sfm-legend';
+    Object.keys(TYPE_AR).forEach(function (k) {
+      var c = document.createElement('span'); c.className = 'sfm-chip t-' + k; c.textContent = TYPE_AR[k]; legend.appendChild(c);
+    });
+    bar.appendChild(info); bar.appendChild(legend);
     var stage = document.createElement('div'); stage.className = 'sfm-stage';
     var meHost = document.createElement('div'); meHost.className = 'sfm-me';
     var radHost = document.createElement('div'); radHost.className = 'sfm-rad';
@@ -232,16 +277,50 @@
     }
     function syncFromME() {
       if (!me) return;
+      var prev = tree;
       try { tree = norm(fromME(me.getData().nodeData)); } catch (e) { return; }
+      (function merge(n) {
+        var p = prev ? find(prev, n.id) : null;
+        if (p) { var x = extra(p); for (var k in x) if (!n[k]) n[k] = x[k]; }
+        n.children.forEach(merge);
+      })(tree);
       emit();
+      decorateSide();
     }
     function setSel(id) {
       selId = id; var n = find(tree, id);
       inp.value = n ? n.text : '';
       bDel.disabled = !n || id === tree.id;
       bSave.disabled = bAdd.disabled = !n;
+      if (n) {
+        var bits = [];
+        if (n.type && TYPE_AR[n.type]) bits.push(TYPE_AR[n.type]);
+        if (n.formula) bits.push(n.formula);
+        if (n.note) bits.push(n.note);
+        if (n.page != null && n.page !== '') bits.push('ص ' + n.page);
+        info.textContent = bits.join(' · ');
+        info.setAttribute('data-sfm-type', n.type || '');
+      } else { info.textContent = ''; info.removeAttribute('data-sfm-type'); }
     }
     function refreshRad() { rad.render(tree, selId); }
+    /* type chip + formula/note + page under the label in the horizontal (Mind Elixir) layout */
+    function decorateSide() {
+      if (!meHost) return;
+      var tpcs = meHost.querySelectorAll('.me-tpc');
+      for (var i = 0; i < tpcs.length; i++) {
+        var el = tpcs[i], id = el.getAttribute('data-nodeid') || '', n = id ? (find(tree, id) || find(tree, id.replace(/^me/, ''))) : null;
+        if (!n) continue;
+        var old = el.querySelector('.sfm-meta'); if (old) old.parentNode.removeChild(old);
+        var bits = [];
+        if (n.type && TYPE_AR[n.type]) bits.push('<span class="sfm-chip t-' + esc(n.type) + '">' + TYPE_AR[n.type] + '</span>');
+        if (n.formula) bits.push('<span class="sfm-formula">' + esc(n.formula) + '</span>');
+        else if (n.note) bits.push('<span class="sfm-note">' + esc(n.note) + '</span>');
+        if (n.page != null && n.page !== '') bits.push('<span class="sfm-page">ص ' + esc(String(n.page)) + '</span>');
+        if (!bits.length) continue;
+        var m = document.createElement('span'); m.className = 'sfm-meta'; m.innerHTML = bits.join(' ');
+        el.appendChild(m);
+      }
+    }
     function showLayout(first) {
       bSide.className = layout === 'side' ? 'on' : ''; bRad.className = layout === 'radial' ? 'on' : '';
       meHost.style.display = layout === 'side' ? 'block' : 'none';
@@ -258,7 +337,7 @@
             var done = false;
             function fin(save) {
               if (done) return; done = true;
-              var n = find(tree, id), v = e2.textContent.trim();
+              var n = find(tree, id), tx2 = e2.querySelector('.sfr-txt'), v = (tx2 ? tx2.textContent : e2.textContent).trim();
               if (save && n && v) { n.text = v; emit(); }
               setSel(id); refreshRad();
             }
@@ -285,7 +364,7 @@
           } else {
             me.refresh({ nodeData: toME(tree) });
           }
-          setTimeout(function () { try { me.scaleFit(); if (me.scaleVal < 0.5) me.scale(0.5); me.toCenter(); } catch (e) {} }, 60);
+          setTimeout(function () { try { me.scaleFit(); if (me.scaleVal < 0.5) me.scale(0.5); me.toCenter(); } catch (e) {} decorateSide(); }, 60);
         }).catch(function () {
           hint.textContent = 'تعذّر تحميل المكتبة — تحقق من الاتصال';
         });

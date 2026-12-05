@@ -643,3 +643,42 @@ html[data-sf-theme='dark'] { color-scheme: dark; }
   border: 1px solid var(--sf-border);
   color: var(--sf-text);
 }
+
+/* ---------- mind map (2-sf-mindmap.js) in dark mode ---------- */
+html[data-sf-theme='dark'] .sfm-stage {
+  background: #0f172a;
+  border-color: #22304a;
+}
+html[data-sf-theme='dark'] .sfm-me .map-container {
+  /* Mind Elixir writes these as inline styles, so they need !important */
+  --bgcolor: #0f172a !important;
+  --color: #e8ecf8 !important;
+  --main-bgcolor: #16233a !important;
+  --main-color: #e8ecf8 !important;
+  --root-bgcolor: #3b4cca !important;
+  --root-color: #ffffff !important;
+  background: #0f172a !important;
+}
+html[data-sf-theme='dark'] .sfm-bar input {
+  background: #111c2e;
+  color: #e8ecf8;
+  border-color: #26344d;
+}
+html[data-sf-theme='dark'] .sfm-seg { border-color: #26344d; }
+html[data-sf-theme='dark'] .sfm-seg button { background: #111c2e; color: #c9d3e8; }
+html[data-sf-theme='dark'] .sfm-seg button.on { background: #5b6ef0; color: #fff; }
+html[data-sf-theme='dark'] .sfm-ctl button {
+  background: #111c2e;
+  color: #e8ecf8;
+  border-color: #26344d;
+}
+html[data-sf-theme='dark'] .sfm-hint { background: #0b1220cc; color: #a9b4cc; }
+html[data-sf-theme='dark'] .sfm-meta { color: #cfd8ea; }
+html[data-sf-theme='dark'] .sfm-me .me-tpc { color: #e8ecf8 !important; }
+html[data-sf-theme='dark'] .sfm-me .me-tpc .text { color: inherit !important; }
+html[data-sf-theme='dark'] .sfm-info,
+html[data-sf-theme='dark'] .sfm-legend { color: #a9b4cc; }
+html[data-sf-theme='dark'] .sfr-node { background: #111c2e; color: #e8ecf8; }
+html[data-sf-theme='dark'] .sfr-node.root { background: #3b4cca; color: #fff; }
+html[data-sf-theme='dark'] .sfr-sub { color: #c9d3e8; }
+html[data-sf-theme='dark'] .sfr-chip { background: #0b1220cc; color: #e8ecf8; }
