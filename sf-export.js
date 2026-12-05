@@ -541,6 +541,16 @@
       if (!md) { toast("مفيش ملخص للتصدير", true); return null; }
       var head2 = row.querySelector(".summary-head b");
       var small = row.querySelector(".summary-head small");
+      /* الطريقة الجديدة: HTML + طباعة المتصفح — بتخلي المتصفح يرتب RTL والجداول
+         والمعادلات. لو فشلت (نافذة متقفلة/طباعة مش متاحة) بنكمّل بالطريقة القديمة. */
+      if (window.SFPrint) {
+        var printed = false;
+        try { printed = window.SFPrint.print(row, pdfTitle, small ? small.textContent.trim() : ""); } catch (e) { printed = false; }
+        if (printed) {
+          toast("اتفتحت نافذة الطباعة — اختار «حفظ كـ PDF» من قائمة الطابعات.");
+          return { printed: true, pages: null };
+        }
+      }
       var res = await build(md, {
         title: pdfTitle,
         subtitle: small ? small.textContent.trim() : ""

@@ -496,6 +496,17 @@
     return await aiCall([{ role: "system", content: sys }, { role: "user", content: "اسم الملف: " + base + "\n\n" + groups.join("\n\n---\n\n") }]);
   }
 
+  /* تنضيف بعد التوليد: [ملاحظة: … ] و ### و <br> و \1 وأقسام أسئلة من غير حلول */
+  function sanitizeOut(s) {
+    var f = window.sfSanitizeSummary;
+    var out = f ? f(s) : s;
+    try {
+      var issues = window.sfSummaryIssues ? window.sfSummaryIssues(out) : [];
+      if (issues.length && window.console) console.warn("sf-summary: بقايا بعد التنضيف:", issues);
+    } catch (e) { /* مش مشكلة */ }
+    return out;
+  }
+
   /* ---------- الخلاصة بالخريطة والدمج ---------- */
   async function deepSummary(text, name) {
     var level = LEVELS[window.sfSummaryLevel] ? window.sfSummaryLevel : "detailed";
@@ -522,6 +533,7 @@
     }
     var out = await mergeAll(parts, level, base, pages.length || Math.round(units.length * PAGES_PER_BATCH));
     prog("");
+    out = sanitizeOut(out);
     toast("خلص الملخص: " + units.length + " جزء + دمج = " + calls + " نداء للمساعد.", 7000);
     return out;
   }
