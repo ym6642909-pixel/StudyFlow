@@ -8,10 +8,26 @@
    - 30 requests / UTC day / device, counted in D1 from the X-SF-Device header the app sends.
    - 150 requests / UTC day / IP, in D1, as a backstop when someone rotates device ids.
    The daily counters are real server state: clearing browser data no longer resets them.
-   If D1 is unavailable the daily cap fails open (the hourly guard still applies), so a
-   database problem can never lock students out of the assistant. */
+   If D1 is unavailable the daily cap fails closed (503 + Retry-After), so an outage can
+   never turn into an unmetered Gemini proxy. */
 const ALLOWED_ORIGIN = "https://ym6642909-pixel.github.io";
 const UPSTREAM = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions";
+// The proxy pins the model and the token ceiling: the client cannot pick either.
+const MODEL = "gemini-3.5-flash-lite";
+const MAX_TOKENS = 2048;
+const MAX_BODY_BYTES = 200 * 1024;
+// Push services we are willing to POST to. Anything else is refused at registration
+// and skipped at send time, so the worker can never be aimed at another host.
+const PUSH_HOSTS = ["fcm.googleapis.com", "web.push.apple.com"];
+const PUSH_SUFFIXES = [".push.services.mozilla.com", ".notify.windows.com"];
+function allowedPushEndpoint(raw) {
+  let u;
+  try { u = new URL(String(raw)); } catch (e) { return false; }
+  if (u.protocol !== "https:") return false;
+  const host = u.hostname.toLowerCase();
+  if (PUSH_HOSTS.indexOf(host) !== -1) return true;
+  return PUSH_SUFFIXES.some((suf) => host.endsWith(suf));
+}
 const WINDOW_MS = 3600000;
 const MAX_REQUESTS = 20;
 const DAILY_MAX = 30;
@@ -63,29 +79,43 @@ async function vapidAuth(env, endpoint) {
   const sig = await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, key, new TextEncoder().encode(unsigned));
   return "vapid t=" + unsigned + "." + b64u(sig) + ", k=" + env.VAPID_PUB;
 }
+async function sendOne(env, name, now) {
+  const rec = await env.SUBS.get(name, "json");
+  if (!rec || !rec.jobs || !rec.sub) return;
+  // Re-check the allowlist at send time: a record stored before this rule existed
+  // must never be used to POST anywhere else.
+  if (!allowedPushEndpoint(rec.sub.endpoint)) { await env.SUBS.delete(name); return; }
+  const due = rec.jobs.filter((j) => j.time <= now);
+  if (!due.length) return;
+  const keep = rec.jobs.filter((j) => j.time > now);
+  const sent = rec.sent || [];
+  let dead = false;
+  for (const j of due) {
+    sent.push(j.id);
+    if (now - j.time > 30 * 60 * 1000) continue;
+    try {
+      const r = await fetch(rec.sub.endpoint, { method: "POST", headers: { Authorization: await vapidAuth(env, rec.sub.endpoint), TTL: "3600", Urgency: "high", "Content-Length": "0" } });
+      console.log("push status " + r.status + " " + (await r.text()).slice(0, 120));
+      if (r.status === 404 || r.status === 410) dead = true;
+    } catch (e) { console.log("push err " + e.message); }
+  }
+  if (dead) { await env.SUBS.delete(name); }
+  else { await env.SUBS.put(name, JSON.stringify({ sub: rec.sub, jobs: keep, sent: sent.slice(-300), upd: Date.now() }), { expirationTtl: 60 * 60 * 24 * 30 }); }
+}
 async function runPush(env) {
   const now = Date.now();
-  const list = await env.SUBS.list({ prefix: "s:" });
-  for (const k of list.keys) {
-    const rec = await env.SUBS.get(k.name, "json");
-    if (!rec || !rec.jobs) continue;
-    const due = rec.jobs.filter((j) => j.time <= now);
-    if (!due.length) continue;
-    const keep = rec.jobs.filter((j) => j.time > now);
-    const sent = rec.sent || [];
-    let dead = false;
-    for (const j of due) {
-      sent.push(j.id);
-      if (now - j.time > 30 * 60 * 1000) continue;
-      try {
-        const r = await fetch(rec.sub.endpoint, { method: "POST", headers: { Authorization: await vapidAuth(env, rec.sub.endpoint), TTL: "3600", Urgency: "high", "Content-Length": "0" } });
-        console.log("push status " + r.status + " " + (await r.text()).slice(0, 120));
-        if (r.status === 404 || r.status === 410) dead = true;
-      } catch (e) { console.log("push err " + e.message); }
+  let cursor;
+  let seen = 0;
+  do {
+    const page = await env.SUBS.list({ prefix: "s:", cursor });
+    cursor = page.list_complete ? undefined : page.cursor;
+    const names = page.keys.map((k) => k.name);
+    seen += names.length;
+    for (let i = 0; i < names.length; i += 20) {
+      await Promise.all(names.slice(i, i + 20).map((n) => sendOne(env, n, now).catch((e) => console.log("push item err " + e.message))));
     }
-    if (dead) { await env.SUBS.delete(k.name); }
-    else { await env.SUBS.put(k.name, JSON.stringify({ sub: rec.sub, jobs: keep, sent: sent.slice(-300), upd: Date.now() }), { expirationTtl: 60 * 60 * 24 * 30 }); }
-  }
+  } while (cursor);
+  console.log("push run " + seen + " subs");
 }
 export default {
   async fetch(request, env) {
@@ -106,7 +136,7 @@ export default {
       let d;
       try { d = await request.json(); } catch (e) { return json({ error: "bad_request" }, 400); }
       const sub = d && d.subscription;
-      if (!sub || typeof sub.endpoint !== "string" || !sub.endpoint.startsWith("https://") || sub.endpoint.length > 1000) return json({ error: "bad_subscription" }, 400);
+      if (!sub || typeof sub.endpoint !== "string" || sub.endpoint.length > 1000 || !allowedPushEndpoint(sub.endpoint)) return json({ error: "bad_subscription" }, 400);
       const jobs = (Array.isArray(d.jobs) ? d.jobs : []).filter((j) => j && typeof j.id === "string" && j.id.length < 80 && Number.isFinite(j.time)).slice(0, 200).map((j) => ({ id: j.id, time: Math.floor(j.time) }));
       const key = "s:" + await sha(sub.endpoint);
       const old = await env.SUBS.get(key, "json") || { sent: [] };
@@ -136,16 +166,33 @@ export default {
     }
     const ipKey = (await sha("ip|" + ip)).slice(0, 40);
     const ipN = await bumpCounter(env, "i", ipKey, day);
-    if (ipN !== null && ipN > IP_DAILY_MAX) {
+    // Fail closed: if the counter store is down we cannot meter, so we refuse instead of
+    // handing out unlimited Gemini calls. The hourly in-memory guard above still applies.
+    if (ipN === null) {
+      return json({ error: { message: "SF_BUSY: the assistant is temporarily unavailable, please try again in a minute.", type: "server_busy" } }, 503, { "Retry-After": "60" });
+    }
+    if (ipN > IP_DAILY_MAX) {
       return json({ error: { message: "SF_DAILY_LIMIT: too many messages from this network today.", type: "daily_limit" } }, 429, { "Retry-After": retry });
     }
 
     if (!env.GEMINI_API_KEY) return json({ error: "server_misconfigured" }, 500);
+    const declared = Number(request.headers.get("Content-Length") || 0);
+    if (declared > MAX_BODY_BYTES) return json({ error: { message: "request_too_large" } }, 413);
+    let raw;
+    try { raw = await request.text(); } catch (e) { return json({ error: "bad_request" }, 400); }
+    if (raw.length > MAX_BODY_BYTES) return json({ error: { message: "request_too_large" } }, 413);
     let body;
-    try { body = await request.text(); } catch (e) { return json({ error: "bad_request" }, 400); }
+    try {
+      body = JSON.parse(raw);
+      if (!body || typeof body !== "object" || !Array.isArray(body.messages)) return json({ error: "bad_request" }, 400);
+      // Server decides the model and the token ceiling.
+      body.model = MODEL;
+      const mt = Number(body.max_tokens);
+      body.max_tokens = Number.isFinite(mt) && mt > 0 && mt < MAX_TOKENS ? Math.floor(mt) : MAX_TOKENS;
+    } catch (e) { return json({ error: "bad_request" }, 400); }
     let upstream;
     try {
-      upstream = await fetch(UPSTREAM, { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + env.GEMINI_API_KEY }, body: body });
+      upstream = await fetch(UPSTREAM, { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + env.GEMINI_API_KEY }, body: JSON.stringify(body) });
     } catch (e) { return json({ error: { message: "upstream_unreachable" } }, 502); }
     const headers = new Headers(corsHeaders);
     headers.set("Content-Type", upstream.headers.get("Content-Type") || "application/json");
