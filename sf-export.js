@@ -10,7 +10,7 @@
   var CONTENT_W = A4.w - MARGIN * 2;
   var FOOTER_H = 64;
   var FONT = 'Cairo, "Noto Naskh Arabic", "Segoe UI", Tahoma, sans-serif';
-  var INK = "#111827", MUTED = "#6b7280", ACCENT = "#4f46e5", RULE = "#e5e7eb";
+  var INK = "#111827", MUTED = "var(--sf-muted)", ACCENT = "#4f46e5", RULE = "#e5e7eb";
 
   function font(weight, size) { return weight + " " + size + "px " + FONT; }
 
@@ -488,7 +488,7 @@
       var card = document.createElement("div");
       card.style.cssText = "background:#fff;color:#182033;border-radius:16px;max-width:440px;width:100%;padding:18px;box-shadow:0 18px 44px rgba(0,0,0,.28)";
       card.innerHTML = '<h3 style="margin:0 0 6px;font-size:17px">عنوان الملخص في الـ PDF</h3>' +
-        '<p style="margin:0 0 12px;font-size:13px;line-height:1.8;color:#4b5563">العنوان اتنضّف من اسم الملف. تقدر تعدّله قبل التصدير، وهيكتب في رأس وتذييل الصفحات.</p>';
+        '<p style="margin:0 0 12px;font-size:13px;line-height:1.8;color:var(--sf-muted)">العنوان اتنضّف من اسم الملف. تقدر تعدّله قبل التصدير، وهيكتب في رأس وتذييل الصفحات.</p>';
       var inp = document.createElement("input");
       inp.type = "text";
       inp.value = initial || "";

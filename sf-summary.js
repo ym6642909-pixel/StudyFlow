@@ -585,7 +585,7 @@
       s1.style.cssText = "display:block;font-size:15px;margin-bottom:2px";
       var s2 = document.createElement("span");
       s2.textContent = o.d;
-      s2.style.cssText = "font-size:12px;color:#5b6478";
+      s2.style.cssText = "font-size:13px;color:#5b6478";
       b.appendChild(s1);
       b.appendChild(s2);
       b.onclick = function () { wrap.remove(); done(o.k); };

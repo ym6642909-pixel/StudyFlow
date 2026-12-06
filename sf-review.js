@@ -64,8 +64,8 @@
     '.sfr-panel{margin:12px 0;padding:14px;border:1px solid #ececf3;border-radius:16px;background:#fff;display:flex;align-items:center;gap:12px;flex-wrap:wrap}' +
     '.sfr-panel .sfr-t{flex:1;min-width:200px}' +
     '.sfr-panel b{display:block;font-size:15px}' +
-    '.sfr-panel small{display:block;color:#6b7280;font-size:13px;margin-top:3px}' +
-    '.sfr-badge{background:#eef2ff;color:#4f46e5;border-radius:999px;padding:3px 10px;font-size:12.5px;font-weight:700}' +
+    '.sfr-panel small{display:block;color:var(--sf-muted);font-size:13px;margin-top:3px}' +
+    '.sfr-badge{background:#eef2ff;color:#4f46e5;border-radius:999px;padding:3px 10px;font-size:13px;font-weight:700}' +
     '.sfr-bg{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:100001;display:flex;align-items:center;justify-content:center;padding:14px;direction:rtl;font-family:Cairo,sans-serif}' +
     '.sfr-modal{background:#fff;color:#111827;border-radius:18px;max-width:560px;width:100%;max-height:88vh;overflow:auto;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,.3)}' +
     '.sfr-modal h3{margin:0 0 6px;font-size:17px}' +
@@ -102,14 +102,14 @@
     function render() {
       if (i >= list.length) {
         m.innerHTML = '<h3>خلصت مراجعة النهاردة 🎉</h3>' +
-          '<p style="margin:6px 0 0;color:#4b5563;font-size:14px">اللي فهمته رجع بعد فترة أطول، واللي محتاج تركيز رجع بكرة.</p>' +
+          '<p style="margin:6px 0 0;color:var(--sf-muted);font-size:14px">اللي فهمته رجع بعد فترة أطول، واللي محتاج تركيز رجع بكرة.</p>' +
           '<div class="sfr-row"><button class="sfr-btn" type="button" data-x="close">تم</button></div>';
         return;
       }
       var it = list[i];
       var body = excerpt(it.s.content, 1200) || 'مفيش نص محفوظ للملخص ده.';
       m.innerHTML = '<h3>' + esc(it.s.title || it.s.source || 'ملخص') + '</h3>' +
-        '<small style="color:#6b7280">مراجعة ' + (i + 1) + ' من ' + list.length + ' · المرحلة ' + (it.stage + 1) + ' من ' + STEPS.length + '</small>' +
+        '<small style="color:var(--sf-muted)">مراجعة ' + (i + 1) + ' من ' + list.length + ' · المرحلة ' + (it.stage + 1) + ' من ' + STEPS.length + '</small>' +
         '<div class="sfr-body" style="margin-top:10px">' + esc(body) + '</div>' +
         '<div class="sfr-row">' +
           '<button class="sfr-btn" type="button" data-x="ok">فهمتها ✅</button>' +

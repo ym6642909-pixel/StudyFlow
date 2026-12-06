@@ -200,7 +200,7 @@
       '#sfSearchHead{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid #e5e7eb}',
       '#sfSearchInput{flex:1;border:0;outline:0;font-family:Cairo,Tahoma,sans-serif;font-size:17px;',
       'color:#111827;background:transparent;text-align:right}',
-      '#sfSearchClose{border:0;background:#f3f4f6;color:#4b5563;border-radius:10px;width:32px;height:32px;',
+      '#sfSearchClose{border:0;background:#f3f4f6;color:var(--sf-muted);border-radius:10px;width:32px;height:32px;',
       'font-size:15px;cursor:pointer;flex:none}',
       '#sfSearchList{overflow-y:auto;overflow-x:hidden;padding:6px}',
       '.sf-sr{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:12px;cursor:pointer;box-sizing:border-box;max-width:100%;overflow:hidden;',
@@ -209,11 +209,11 @@
       '.sf-sr .sf-ic{font-size:18px;line-height:1.4;flex:none}',
       '.sf-sr .sf-tx{min-width:0;flex:1}',
       '.sf-sr .sf-ttl{font-size:15px;font-weight:700;color:#111827;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
-      '.sf-sr .sf-sub{font-size:12.5px;color:#6b7280;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
-      '.sf-sr .sf-badge{font-size:11px;font-weight:700;color:#4f46e5;background:#eef2ff;border-radius:8px;padding:2px 8px;flex:none;margin-top:2px}',
+      '.sf-sr .sf-sub{font-size:13px;color:var(--sf-muted);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
+      '.sf-sr .sf-badge{font-size:13px;font-weight:700;color:#4f46e5;background:#eef2ff;border-radius:8px;padding:2px 8px;flex:none;margin-top:2px}',
       '.sf-sr mark{background:#fde68a;color:inherit;border-radius:3px;padding:0 1px}',
-      '#sfSearchStatus{padding:10px 16px 14px;font-size:12.5px;color:#6b7280;border-top:1px solid #f3f4f6;text-align:center}',
-      '#sfSearchEmpty{padding:26px 18px;text-align:center;color:#6b7280;font-size:14px;line-height:1.9}',
+      '#sfSearchStatus{padding:10px 16px 14px;font-size:13px;color:var(--sf-muted);border-top:1px solid #f3f4f6;text-align:center}',
+      '#sfSearchEmpty{padding:26px 18px;text-align:center;color:var(--sf-muted);font-size:14px;line-height:1.9}',
       '.sf-flash{outline:3px solid #6485f4 !important;outline-offset:4px;border-radius:10px;transition:outline .2s}',
       '@media(max-width:600px){#sfSearchOverlay{padding:0}#sfSearchPanel{width:100%;max-height:100vh;height:100vh;border-radius:0}}'
     ].join('');
@@ -252,7 +252,7 @@
     if (!q) {
       var hint = document.createElement('div');
       hint.id = 'sfSearchEmpty';
-      hint.innerHTML = 'اكتب حرفين على الأقل…<br><span style="font-size:12.5px">' +
+      hint.innerHTML = 'اكتب حرفين على الأقل…<br><span style="font-size:13px">' +
         'أبحث داخل ' + indexedCount + ' عنصر محفوظ على جهازك — المهام، الملفات، الملخصات، البطاقات، الخرائط والمحادثات.</span>';
       listEl.appendChild(hint);
       return;
@@ -260,7 +260,7 @@
     if (!currentResults.length) {
       var none = document.createElement('div');
       none.id = 'sfSearchEmpty';
-      none.innerHTML = 'لا نتائج لـ «' + esc(q) + '»<br><span style="font-size:12.5px">جرّب كلمة أقصر أو جزءًا من الكلمة.</span>';
+      none.innerHTML = 'لا نتائج لـ «' + esc(q) + '»<br><span style="font-size:13px">جرّب كلمة أقصر أو جزءًا من الكلمة.</span>';
       listEl.appendChild(none);
       return;
     }

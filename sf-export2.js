@@ -20,7 +20,7 @@
     "-webkit-print-color-adjust:exact;print-color-adjust:exact}" +
     ".sf-doc-head{border-bottom:2px solid #4f46e5;padding-bottom:6pt;margin-bottom:12pt}" +
     ".sf-doc-head h1{font-size:20pt;line-height:1.35;margin:0 0 3pt;font-weight:800;color:#111827}" +
-    ".sf-doc-head .sf-doc-sub{margin:0;font-size:10.5pt;color:#6b7280}" +
+    ".sf-doc-head .sf-doc-sub{margin:0;font-size:10.5pt;color:var(--sf-muted)}" +
     "main{display:block}" +
     "h1,h2,h3,h4,h5,h6{break-after:avoid;page-break-after:avoid;margin:14pt 0 6pt;line-height:1.4}" +
     "h1{font-size:18pt}h2{font-size:15pt;color:#312e81;border-bottom:1px solid #e5e7eb;padding-bottom:3pt}" +

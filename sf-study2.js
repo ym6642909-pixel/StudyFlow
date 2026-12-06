@@ -38,7 +38,7 @@
   var CSS = "" +
     ".sf-card-meta{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:3px 9px;border-radius:999px;" +
     "background:rgba(110,98,213,.16);color:#a5b4fc;font:700 11px/1.6 Cairo,Tahoma,sans-serif}" +
-    ".sf-q-meta{display:block;margin-top:6px;color:#c7d2fe;font-size:12px;line-height:1.8}";
+    ".sf-q-meta{display:block;margin-top:6px;color:#c7d2fe;font-size:13px;line-height:1.8}";
 
   function ensureCss() {
     if (document.getElementById("sf-study2-css")) return;

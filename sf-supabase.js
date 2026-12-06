@@ -72,7 +72,7 @@
         '<p class="muted" style="margin:0 0 10px;font-size:13px">آخر نسخة: ' + (last ? new Date(last).toLocaleString('ar-EG') : 'لسه ما اتعملتش') + '</p>' +
         '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="primary-btn" id="sf-sb-save" type="button">احفظ نسخة الآن</button><button class="text-btn" id="sf-sb-restore" type="button">استرجع النسخة</button><button class="text-btn danger" id="sf-sb-out" type="button">خروج</button></div>' +
         '<label style="display:flex;gap:8px;align-items:center;margin-top:10px;font-size:13px"><input type="checkbox" id="sf-sb-auto"' + (auto ? ' checked' : '') + '> حفظ تلقائي بعد أي تغيير</label>' +
-        '<p class="muted" style="margin:8px 0 0;font-size:12.5px;line-height:1.8">بيتحفظ: المهام والبطاقات والخرائط والاختبارات والملخصات والمحادثات. مش بيتحفظ: مفتاح الذكاء الاصطناعي وملفات الـ PDF نفسها (محتاجة رفع تاني على الجهاز الجديد).</p>' +
+        '<p class="muted" style="margin:8px 0 0;font-size:13px;line-height:1.8">بيتحفظ: المهام والبطاقات والخرائط والاختبارات والملخصات والمحادثات. مش بيتحفظ: مفتاح الذكاء الاصطناعي وملفات الـ PDF نفسها (محتاجة رفع تاني على الجهاز الجديد).</p>' +
         '<div class="sf-msg" id="sf-sb-msg"></div>';
       document.getElementById('sf-sb-save').onclick = function () { msg('جاري الحفظ…'); backup(false); };
       document.getElementById('sf-sb-restore').onclick = restore;

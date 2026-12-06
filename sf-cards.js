@@ -24,7 +24,7 @@
     ".summary-md strong{color:#111827!important}" +
     ".summary-md .sfc-sec-title{color:var(--sfc-deep,#1d4ed8)!important}" +
     ".summary-md .sfc-law-name{color:#1f2937!important}" +
-    ".summary-md .sfc-law-unit{color:#6b7280!important}" +
+    ".summary-md .sfc-law-unit{color:#5b6378!important}" +
     ".summary-md .sfc-box h4{color:#1f7a43!important}" +
     ".summary-md .sfc-mistakes h4{color:#b3261e!important}" +
     ".summary-md .sfc-chip{color:#4b3f8f!important}" +
@@ -60,12 +60,12 @@
     ".sfc-law{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--sfc-line,#d5e2ff);border-inline-start:4px solid var(--sfc,#2f6fed);border-radius:12px;padding:9px 12px;margin:6px 0;break-inside:avoid}" +
     ".sfc-law-main{flex:1 1 auto;text-align:right}" +
     ".sfc-law-name{font-weight:800;color:#1f2937;font-size:13.5px}" +
-    ".sfc-law-unit{display:block;color:#6b7280;font-size:11.5px;margin-top:2px}" +
+    ".sfc-law-unit{display:block;color:#5b6378;font-size:11.5px;margin-top:2px}" +
     ".sfc-law-formula{direction:ltr;unicode-bidi:isolate;background:var(--sfc-tint,#eaf1ff);border-radius:8px;padding:5px 10px;font-size:13px;white-space:nowrap;flex:0 0 auto;max-width:62%}" +
     ".sfc-law-formula p{margin:0}" +
-    ".sfc-law-note{flex-basis:100%;color:#6b7280;font-size:11.5px;margin-top:2px}" +
+    ".sfc-law-note{flex-basis:100%;color:#5b6378;font-size:11.5px;margin-top:2px}" +
     /* ملاحظة / احفظ / أخطاء */
-    ".sfc-note{background:#f1f2f6;color:#4b5563;border-radius:10px;padding:8px 12px;font-size:12px;margin:6px 0}" +
+    ".sfc-note{background:#f1f2f6;color:#3d4557;border-radius:10px;padding:8px 12px;font-size:12px;margin:6px 0}" +
     ".sfc-note p{margin:0}" +
     ".sfc-box{border-radius:12px;padding:10px 12px;margin:8px 0;font-size:12.5px}" +
     ".sfc-box h4{margin:0 0 6px;font-size:13px;font-weight:800}" +
@@ -78,14 +78,14 @@
     ".sfc-num{width:24px;height:24px;border-radius:8px;background:var(--sfc,#2f6fed);color:#fff;font-weight:800;font-size:12px;display:flex;align-items:center;justify-content:center;flex:0 0 auto}" +
     ".sfc-pattern-body{flex:1 1 auto;text-align:right}" +
     ".sfc-pattern-title{font-weight:800;color:#1f2937;font-size:13px}" +
-    ".sfc-pattern-body p{margin:2px 0 0;font-size:12.5px;color:#4b5563}" +
+    ".sfc-pattern-body p{margin:2px 0 0;font-size:12.5px;color:#3d4557}" +
     /* شبكة بادئات/وحدات */
     ".sfc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:8px;margin:6px 0 10px}" +
     ".sfc-unit{background:#fff;border:1px solid var(--sfc-line,#d5e2ff);border-radius:10px;text-align:center;padding:8px 6px;break-inside:avoid}" +
     ".sfc-unit b{display:block;color:var(--sfc-deep,#1d4ed8);font-size:12.5px}" +
     ".sfc-unit i{font-style:normal;font-weight:800;color:var(--sfc,#2f6fed);display:block;margin:2px 0;direction:ltr}" +
-    ".sfc-unit span{color:#6b7280;font-size:11px;direction:ltr;display:block;white-space:nowrap}" +
-    ".sfc-unit-ref{font-style:normal;color:#9aa3b2;font-size:10px;display:block;margin-top:2px}" +
+    ".sfc-unit span{color:#5b6378;font-size:11px;direction:ltr;display:block;white-space:nowrap}" +
+    ".sfc-unit-ref{font-style:normal;color:#5b6378;font-size:10px;display:block;margin-top:2px}" +
     /* جداول */
     ".summary-md table{width:100%;border-collapse:collapse;font-size:12.5px;margin:8px 0;background:#fff}" +
     ".summary-md th,.summary-md td{border:1px solid #e5e7ef;padding:6px 8px;text-align:right;vertical-align:middle}" +

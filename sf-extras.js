@@ -62,7 +62,7 @@
     '.sf-modal input[type=text],.sf-modal select{width:100%;padding:10px;border:1px solid #d1d5db;border-radius:10px;font:inherit;box-sizing:border-box}' +
     '.sf-modal #sf-pdf-list{max-height:34vh;overflow-y:auto;border:1px solid #eef0f4;border-radius:10px;padding:0 8px;background:#fcfcfd}' +
     '.sf-pdfrow{display:flex;gap:8px;align-items:center;padding:8px 6px;border-bottom:1px solid #eef0f4;font-size:14px}' +
-    '.sf-pdfrow small{color:#6b7280;margin-inline-start:auto}' +
+    '.sf-pdfrow small{color:var(--sf-muted);margin-inline-start:auto}' +
     '.sf-btn{border:0;border-radius:10px;padding:10px 16px;font:600 14px Cairo,sans-serif;cursor:pointer;background:#6485f4;color:#fff}' +
     '.sf-btn.sec{background:#e5e7eb;color:#111827}' +
     '.sf-msg{margin-top:10px;font-size:13.5px;line-height:1.8}' +
@@ -270,7 +270,7 @@
       return '<label class="sf-pdfrow" style="margin:0;font-weight:500"><input type="checkbox" data-i="' + i + '"> <span>' + esc(p.name) + '</span><small>' + (p.pages || '?') + ' صفحة</small></label>';
     }).join('');
     m.innerHTML = '<h3>أدوات PDF</h3>' +
-      '<p style="margin:0 0 8px;font-size:13.5px;color:#4b5563">اختر ملف أو أكتر من القائمة. الشغل بيتم على جهازك في الخلفية، والملف الأصلي بيفضل زي ما هو، والناتج بيتحفظ كملف جديد.</p>' +
+      '<p style="margin:0 0 8px;font-size:13.5px;color:var(--sf-muted)">اختر ملف أو أكتر من القائمة. الشغل بيتم على جهازك في الخلفية، والملف الأصلي بيفضل زي ما هو، والناتج بيتحفظ كملف جديد.</p>' +
       '<div id="sf-pdf-list">' + rows + '</div>' +
       '<label>العملية</label><select id="sf-op"><option value="merge">دمج الملفات المختارة في ملف واحد (بترتيب القائمة)</option><option value="keep">اقتطاع صفحات من ملف واحد (أحتفظ بالصفحات دي بس)</option><option value="del">حذف صفحات من ملف واحد</option></select>' +
       '<div id="sf-ranges" style="display:none"><label>الصفحات (مثال: 1-3, 5, 8-)</label><input type="text" id="sf-range" dir="ltr" placeholder="1-3, 5, 8-"></div>' +

@@ -286,7 +286,7 @@
   var CSS = '' +
     '#sf-data-card{margin:12px 0;padding:16px 18px}' +
     '#sf-data-card h3{margin:0 0 6px;font-size:16px;display:flex;align-items:center;gap:7px}' +
-    '#sf-data-card p{margin:0 0 12px;font-size:13px;line-height:1.95;color:#4b5563}' +
+    '#sf-data-card p{margin:0 0 12px;font-size:13px;line-height:1.95;color:var(--sf-muted)}' +
     '#sf-data-card .sf-data-row{display:flex;gap:8px;flex-wrap:wrap}' +
     '#sf-data-card button{cursor:pointer}' +
     '#sf-data-card .sf-data-msg{margin-top:10px;font-size:13px;line-height:1.9;color:#374151}' +

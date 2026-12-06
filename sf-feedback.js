@@ -20,7 +20,7 @@
     ".fb-card p{margin:0 0 14px;font-size:13px;color:#9ca3af;line-height:1.6}" +
     ".fb-card input,.fb-card textarea{width:100%;box-sizing:border-box;background:#111827;border:1px solid #374151;border-radius:10px;" +
     "color:#f3f4f6;padding:10px 12px;font-size:14px;font-family:Cairo,sans-serif;margin-bottom:10px;resize:vertical}" +
-    ".fb-card input:focus,.fb-card textarea:focus{outline:none;border-color:#6485f4}" +
+    ".fb-card input:focus,.fb-card textarea:focus{border-color:#6485f4}" +
     ".fb-row{display:flex;gap:10px;align-items:center}" +
     ".fb-send{flex:1;border:0;cursor:pointer;font-family:Cairo,sans-serif;font-size:14px;font-weight:700;color:#fff;" +
     "padding:11px;border-radius:10px;background:linear-gradient(135deg,#6485f4,#3b82f6)}" +
