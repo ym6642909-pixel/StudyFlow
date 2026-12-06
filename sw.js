@@ -3,7 +3,7 @@
    keeps network-first for pages/scripts (fresh deploys win), and caches the
    CDN libraries (jsDelivr) and web fonts after first use so PDF tools, the
    tour and the STT engine keep working without a connection once downloaded. */
-const CACHE = 'studyflow-v911116dd'
+const CACHE = 'studyflow-v16de201f'
 const CDN_CACHE = 'studyflow-cdn-v32'
 
 /* Everything the app needs to open and work offline. Bump the list when a file is renamed. */
@@ -18,20 +18,21 @@ const SHELL = [
   '/StudyFlow/2-sf-mindmap.js?v=d41ab9a8',
   '/StudyFlow/3-sf-me.js?v=37005cef',
   '/StudyFlow/4-sf-driver.js?v=2f4ff4a8',
+  '/StudyFlow/sf-cards.js?v=68066e27',
   '/StudyFlow/sf-data.js?v=c8bd0f8c',
-  '/StudyFlow/sf-export.js?v=78ae6f3e',
-  '/StudyFlow/sf-export2.js?v=ee846bc2',
+  '/StudyFlow/sf-export.js?v=12ac4b85',
+  '/StudyFlow/sf-export2.js?v=92446319',
   '/StudyFlow/sf-extras.js?v=2181ef6e',
   '/StudyFlow/sf-feedback.js?v=38febd95',
   '/StudyFlow/sf-install.js?v=31892ebd',
   '/StudyFlow/sf-libs2.js?v=6fa31872',
   '/StudyFlow/sf-math.js?v=0824735f',
-  '/StudyFlow/sf-md2.js?v=54c97d40',
+  '/StudyFlow/sf-md2.js?v=01702374',
   '/StudyFlow/sf-review.js?v=e1bc7a26',
   '/StudyFlow/sf-search2.js?v=e0f7bb3b',
   '/StudyFlow/sf-stt.js?v=36e2c3ab',
   '/StudyFlow/sf-study2.js?v=43d81b38',
-  '/StudyFlow/sf-summary.js?v=ca3fb612',
+  '/StudyFlow/sf-summary.js?v=cb072b95',
   '/StudyFlow/sf-supabase-config.js?v=ea3e67fc',
   '/StudyFlow/sf-supabase.js?v=4a05913f',
   '/StudyFlow/sf-theme.js?v=755362d8',

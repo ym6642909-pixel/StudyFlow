@@ -35,6 +35,7 @@
     "a{color:#1d4ed8;text-decoration:none}" +
     ".sf-tbl{overflow:visible!important;margin:8pt 0}" +
     "table{width:100%;border-collapse:collapse;font-size:10.5pt;break-inside:avoid;page-break-inside:avoid}" +
+    "thead{display:table-header-group}" +
     "th,td{border:1px solid #cbd5e1;padding:5pt 7pt;text-align:center;vertical-align:middle}" +
     "th{background:#eef2ff;font-weight:800}" +
     "tbody tr:nth-child(even) td{background:#f8fafc}" +
@@ -53,13 +54,16 @@
   }
 
   function docHtml(title, subtitle, inner) {
-    var head = '<header class="sf-doc-head"><h1>' + esc(title) + "</h1>" +
-      (subtitle ? '<p class="sf-doc-sub">' + esc(subtitle) + "</p>" : "") + "</header>";
+    /* لو الملخص فيه غلاف بطاقات، الغلاف نفسه هو الترويسة (زي ملف الفيزياء) */
+    var hasCover = /class="sfc-cover"/.test(String(inner || ""));
+    var head = hasCover ? "" :
+      '<header class="sf-doc-head"><h1 dir="auto">' + esc(title) + "</h1>" +
+      (subtitle ? '<p class="sf-doc-sub" dir="auto">' + esc(subtitle) + "</p>" : "") + "</header>";
     return "<!doctype html><html lang=\"ar\" dir=\"rtl\"><head><meta charset=\"utf-8\">" +
       "<title>" + esc(title) + "</title>" +
       "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">" +
       "<link rel=\"stylesheet\" href=\"" + KATEX_CSS + "\" crossorigin=\"anonymous\">" +
-      "<style>" + CSS + "</style></head><body>" + head +
+      "<style>" + CSS + (window.SFCards ? window.SFCards.css : "") + "</style></head><body>" + head +
       "<main class=\"summary-md\">" + inner + "</main></body></html>";
   }
 
@@ -109,12 +113,58 @@
     return true;
   }
 
-  /* بيرجّع true لو اتبعت أمر طباعة، false لو لازم نرجع للطريقة القديمة */
-  function print(row, title, subtitle) {
+  /* المعادلات بتترسم بـ KaTeX بعد الرندر بميللي ثانية، فبنستنى لحد ما تلاقيها
+     قبل ما ننسخ الـ HTML — وإلا الـ PDF يطلع فيه $...$ خام */
+  function waitForMath(md, ms) {
+    return new Promise(function (res) {
+      var text = md.textContent || "";
+      if (!/\$[^$\n]+\$/.test(text)) return res(true);
+      var t0 = Date.now();
+      (function tick() {
+        if (md.querySelector(".katex,.sf-tex,.sf-tex-d")) return res(true);
+        if (Date.now() - t0 > (ms || 1800)) return res(true);
+        setTimeout(tick, 100);
+      })();
+    });
+  }
+
+  function norm(s) {
+    return String(s || "").replace(/[\s\u200b-\u200f]+/g, " ").replace(/[-_.]+/g, " ").trim().toLowerCase();
+  }
+
+  /* عنوان المستند مكتوب فوق، فبنشيل أول H1 جوه المحتوى لو هو نفسه أو اسم ملف */
+  function stripLeadingTitle(inner, title) {
+    try {
+      var box = document.createElement("div");
+      box.innerHTML = inner;
+      var hs = box.querySelectorAll("h1,h2,h3,h4,h5,h6");
+      for (var hi = 0; hi < hs.length; hi++) hs[hi].setAttribute("dir", "auto");
+      var first = box.firstElementChild;
+      while (first && !/^H[1-6]$/i.test(first.tagName) && first.nextElementSibling) {
+        if (first.textContent && first.textContent.trim()) break;
+        first = first.nextElementSibling;
+      }
+      if (first && /^H1$/i.test(first.tagName)) {
+        var t = (first.textContent || "").trim();
+        var slug = /^[A-Za-z0-9._-]+$/.test(t) && /[-_.]/.test(t);
+        if (!t || norm(t) === norm(title) || slug) {
+          first.parentNode.removeChild(first);
+          return box.innerHTML;
+        }
+      }
+      return inner;
+    } catch (e) {
+      return inner;
+    }
+  }
+
+  /* بيرجّع Promise<boolean>: true لو اتبعت أمر طباعة، false لو نرجع للطريقة القديمة */
+  async function print(row, title, subtitle) {
     if (!row) return false;
     var md = row.querySelector(".summary-md");
     if (!md) return false;
-    var inner = md.innerHTML;
+    await waitForMath(md, 1800);
+    var inner = stripLeadingTitle(md.innerHTML, title || "");
     if (!inner || inner.length < 20) return false;
     var html = docHtml(title || "ملخص", subtitle || "", inner);
     if (viaWindow(html)) return true;

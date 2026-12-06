@@ -523,7 +523,8 @@
     var headEl = row.querySelector(".summary-head b");
     var title = headEl ? headEl.textContent.trim() : "ملخص";
     /* عنوان منضّف + قابل للتعديل قبل التصدير */
-    var suggested = window.sfCleanTitle ? window.sfCleanTitle(title) : title;
+    var suggested = window.sfCleanTitleLoose ? window.sfCleanTitleLoose(title)
+      : (window.sfCleanTitle ? window.sfCleanTitle(title) : title);
     var edited = await askTitle(suggested);
     if (edited === null) return null;
     var pdfTitle = String(edited || "").trim() || suggested || "ملخص";
@@ -545,7 +546,12 @@
          والمعادلات. لو فشلت (نافذة متقفلة/طباعة مش متاحة) بنكمّل بالطريقة القديمة. */
       if (window.SFPrint) {
         var printed = false;
-        try { printed = window.SFPrint.print(row, pdfTitle, small ? small.textContent.trim() : ""); } catch (e) { printed = false; }
+        var sub = small ? small.textContent.trim() : "";
+        if (window.sfCleanTitleLoose) {
+          sub = sub.replace(/«([^»]+)»/g, function (m, inner) { return "«" + window.sfCleanTitleLoose(inner) + "»"; });
+          sub = sub.replace(/[A-Za-z0-9._\-]+\.pdf/gi, function (m) { return window.sfCleanTitleLoose(m); });
+        }
+        try { printed = await window.SFPrint.print(row, pdfTitle, sub); } catch (e) { printed = false; }
         if (printed) {
           toast("اتفتحت نافذة الطباعة — اختار «حفظ كـ PDF» من قائمة الطابعات.");
           return { printed: true, pages: null };
