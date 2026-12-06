@@ -1,0 +1,31 @@
+# StudyFlow AI proxy + push worker.
+# Deploy from this folder with `wrangler deploy` (wrangler reads this file).
+# Nothing secret and no account ids belong in this file.
+
+name = "studyflow-ai"
+main = "worker.js"
+compatibility_date = "2025-09-01"
+
+# Every minute: sends the push pings that are due.
+[triggers]
+crons = ["* * * * *"]
+
+# D1 database that holds the daily AI counters (table ai_daily: k, day, n).
+# The binding name must stay "DB"; the database id is supplied by wrangler or the
+# Cloudflare dashboard, never committed here.
+[[d1_databases]]
+binding = "DB"
+database_name = "studyflow-ai"
+# database_id = "<from `wrangler d1 list` or the dashboard>"
+
+# KV namespace that holds push subscriptions (keys prefixed "s:").
+# The binding name must stay "SUBS"; the namespace id is supplied by wrangler or the
+# Cloudflare dashboard, never committed here.
+[[kv_namespaces]]
+binding = "SUBS"
+# id = "<from `wrangler kv namespace list` or the dashboard>"
+
+# Secrets to set once (not stored in this file):
+#   wrangler secret put GEMINI_API_KEY
+#   wrangler secret put VAPID_JWK
+#   wrangler secret put VAPID_PUB

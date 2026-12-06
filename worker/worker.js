@@ -8,8 +8,9 @@
    - 30 requests / UTC day / device, counted in D1 from the X-SF-Device header the app sends.
    - 150 requests / UTC day / IP, in D1, as a backstop when someone rotates device ids.
    The daily counters are real server state: clearing browser data no longer resets them.
-   If D1 is unavailable the daily cap fails closed (503 + Retry-After), so an outage can
-   never turn into an unmetered Gemini proxy. */
+   If D1 is unavailable the IP cap falls back to a strict in-memory daily cap per data
+   centre (FALLBACK_IP_DAILY_MAX) and logs it, so an outage is neither unmetered nor a
+   total outage for students. */
 const ALLOWED_ORIGIN = "https://ym6642909-pixel.github.io";
 const UPSTREAM = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions";
 // The proxy pins the model and the token ceiling: the client cannot pick either.
@@ -32,6 +33,9 @@ const WINDOW_MS = 3600000;
 const MAX_REQUESTS = 20;
 const DAILY_MAX = 30;
 const IP_DAILY_MAX = 150;
+// Used only while the D1 counters are unavailable: low enough that an outage cannot be
+// abused, high enough that a student working through the day is not cut off.
+const FALLBACK_IP_DAILY_MAX = 40;
 const buckets = new Map();
 function isRateLimited(key) {
   const now = Date.now();
@@ -40,6 +44,16 @@ function isRateLimited(key) {
   b.count += 1;
   if (buckets.size > 10000) buckets.clear();
   return b.count > MAX_REQUESTS;
+}
+const fbDaily = new Map();
+// In-memory daily counter per IP, used when D1 is down. Lives in the isolate only, so it
+// is a backstop, not a real quota.
+function fallbackIpCount(ipKey, day) {
+  const key = day + "|" + ipKey;
+  const n = (fbDaily.get(key) || 0) + 1;
+  if (fbDaily.size > 20000) fbDaily.clear();
+  fbDaily.set(key, n);
+  return n;
 }
 async function sha(s) {
   const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
@@ -166,12 +180,16 @@ export default {
     }
     const ipKey = (await sha("ip|" + ip)).slice(0, 40);
     const ipN = await bumpCounter(env, "i", ipKey, day);
-    // Fail closed: if the counter store is down we cannot meter, so we refuse instead of
-    // handing out unlimited Gemini calls. The hourly in-memory guard above still applies.
+    // If the counter store is down we cannot read the real daily total, so we meter the IP
+    // in memory against a much lower cap instead of letting requests through unmetered.
+    let ipTotal = ipN;
+    let ipCap = IP_DAILY_MAX;
     if (ipN === null) {
-      return json({ error: { message: "SF_BUSY: the assistant is temporarily unavailable, please try again in a minute.", type: "server_busy" } }, 503, { "Retry-After": "60" });
+      ipTotal = fallbackIpCount(ipKey, day);
+      ipCap = FALLBACK_IP_DAILY_MAX;
+      console.log("d1 unavailable, fallback ip cap " + ipTotal + "/" + ipCap);
     }
-    if (ipN > IP_DAILY_MAX) {
+    if (ipTotal > ipCap) {
       return json({ error: { message: "SF_DAILY_LIMIT: too many messages from this network today.", type: "daily_limit" } }, 429, { "Retry-After": retry });
     }
 
